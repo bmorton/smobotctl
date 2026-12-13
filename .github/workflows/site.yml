@@ -1,0 +1,93 @@
+name: Site
+
+# Builds the website in site/ (Hugo, with the Hextra theme as a Hugo
+# module) on every pull request that touches it, and on a push to main
+# publishes it to GitHub Pages, which serves it at smobotctl.bmorton.dev
+# (site/static/CNAME). "Run workflow" builds and publishes by hand.
+#
+# Needs Pages set to build from GitHub Actions (hack/github-settings.sh
+# does that). Publishing is skipped while the repository is private.
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "site/**"
+      - "llms.txt"
+      - "Makefile"
+      - ".github/workflows/site.yml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "site/**"
+      - "llms.txt"
+      - "Makefile"
+      - ".github/workflows/site.yml"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  build:
+    name: Build the site
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Every commit, for the date each page was last changed.
+          fetch-depth: 0
+
+      # Hugo fetches the theme with Go, at the version site/go.mod pins.
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: site/go.mod
+          # No cache in a job whose output is published.
+          cache: false
+
+      - name: Set up Hugo
+        uses: peaceiris/actions-hugo@2752ce1d29631191ea3f27c23495fa06139a5b78 # v3.2.1
+        with:
+          hugo-version: "0.164.0"
+          extended: true
+
+      - name: Build
+        run: make site
+
+      # A pull request's site, to download and look at before it is
+      # merged: gh run download <run> -n site-preview
+      - name: Keep the site for a look
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-preview
+          path: site/public
+          retention-days: 3
+
+      - name: Keep the site for the deploy
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site/public
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: build
+    if: github.event_name != 'pull_request' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

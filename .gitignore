@@ -18,3 +18,10 @@ coverage.*
 *.swp
 .DS_Store
 .worktrees
+
+# Website (Hugo)
+/site/public/
+/site/resources/
+/site/.hugo_build.lock
+# Copied from the repository root when the site is built.
+/site/static/llms.txt

@@ -6,6 +6,8 @@ no login, just the device's IP address.
 
 Built to be pleasant at a terminal and dependable when an AI agent is driving.
 
+Documentation: **[smobotctl.bmorton.dev](https://smobotctl.bmorton.dev)**
+
 > **Status: pre-1.0.** Reading works on real hardware; changing the setpoint
 > has not been tried on a live cook yet. The Smobot's API is undocumented, so
 > smobotctl is built from the device's own web UI and other people's clients

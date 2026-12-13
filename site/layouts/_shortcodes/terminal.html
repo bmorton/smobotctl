@@ -1,0 +1,9 @@
+{{- /*
+{{< terminal title="…" >}}…{{< /terminal >}}: a terminal window holding a
+session. The inner text is HTML: wrap what was typed in <b>, a prompt in
+<span class="p">, a comment in <i>, and a reading worth noticing in <em>.
+*/ -}}
+<div class="smo-term not-prose">
+  <div class="smo-term-bar" aria-hidden="true"><span></span><span></span><span></span><div>{{ .Get "title" | default "smobotctl" }}</div></div>
+  <pre tabindex="0"><code>{{ trim .Inner "\n" | safeHTML }}</code></pre>
+</div>
