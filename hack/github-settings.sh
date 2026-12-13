@@ -9,8 +9,9 @@
 #
 # It also lets GitHub Actions create pull requests, which release-please needs.
 #
-# Secret scanning and CodeQL need GitHub Advanced Security on a private
-# repository; those steps are skipped with a note until the repo is public.
+# Secret scanning, CodeQL, Pages and private vulnerability reporting are not
+# available on a private repository on a free plan; those steps are skipped
+# with a note there.
 #
 # Requires `gh` authenticated as a repository admin.
 #
@@ -93,17 +94,29 @@ else
 fi
 
 echo "== GitHub Pages (the website, built by site.yml)"
-# Pages on a private repository needs a paid plan; skipped with a note
-# until the repo is public. The custom domain also needs a DNS CNAME
-# record from it to bmorton.github.io.
+# The custom domain also needs a DNS CNAME record from it to
+# bmorton.github.io. Creating the site does not take the domain, so it is
+# set afterwards; HTTPS can only be enforced once GitHub has issued the
+# domain's certificate, which takes a few minutes the first time.
 site_domain="smobotctl.bmorton.dev"
+body='{"build_type":"workflow"}'
+api POST "repos/$repo/pages" >/dev/null 2>&1 || true # 409 when it exists
 body="$(jq -n --arg cname "$site_domain" '{build_type: "workflow", cname: $cname}')"
-if api POST "repos/$repo/pages" >/dev/null 2>&1 || api PUT "repos/$repo/pages" >/dev/null 2>&1; then
+if api PUT "repos/$repo/pages"; then
+  body='{"https_enforced":true}'
+  api PUT "repos/$repo/pages" >/dev/null 2>&1 || echo "https not enforced yet: no certificate; run this again later"
+  body=
+  api GET "repos/$repo/pages" --jq '{cname,build_type,https_enforced}'
   body="$(jq -n --arg url "https://$site_domain" '{homepage: $url}')"
   api PATCH "repos/$repo" --jq '{homepage}'
 else
   echo "skipped: not available on this repository (private?)"
 fi
+
+echo "== Private vulnerability reporting"
+body=
+api PUT "repos/$repo/private-vulnerability-reporting" && echo "private vulnerability reporting: enabled" ||
+  echo "skipped: not available on this repository (private?)"
 
 echo "== Ruleset: $ruleset_name"
 checks_json="$(printf '%s\n' "${required_checks[@]}" |

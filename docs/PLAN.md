@@ -84,8 +84,9 @@ What makes this more than a status reader. All local, no cloud.
 
 ## Phase 4: reach
 
-- Go public: flip visibility, enable secret scanning and CodeQL (the settings
-  script already tries), drop `private-repository` from the SLSA job.
+- Go public (done): the repository is public, with secret scanning, CodeQL,
+  private vulnerability reporting and the website at smobotctl.bmorton.dev
+  (all applied by `hack/github-settings.sh`).
 - Homebrew tap, shell completion and man pages in the release archives.
 - `smobotctl mcp` (done): the same operations as MCP tools over stdio, and
   the skills as tools and resources, for agents that cannot run a shell.
