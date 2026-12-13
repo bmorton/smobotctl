@@ -204,6 +204,15 @@ What to know:
 - A bare number is in the device's unit. Add `f` or `c` when the user gave you
   a unit, so a mismatch is converted rather than sent raw.
 
+## When something else is already polling
+
+If `smobotctl serve` is running (ask, or try `curl -s localhost:9464/status`),
+read from it instead of the device: `/status` returns the latest reading in
+the same JSON as `status`, with HTTP 503 and the last good reading if the
+device has stopped answering. Check `timestamp` to see how fresh it is. This
+keeps you from competing with the poller for a device that serves one request
+at a time. Setpoint changes still go to the device with `setpoint set`.
+
 ## Connection trouble
 
 ```sh

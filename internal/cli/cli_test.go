@@ -4,9 +4,11 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"io/fs"
 	"net"
+	"net/http"
 	"net/netip"
 	"os"
 	"path"
@@ -624,5 +626,91 @@ func TestWatchLogAndSummary(t *testing.T) {
 	}
 	if res := run(t, cfg, "summary"); res.code != ExitUsage {
 		t.Errorf("summary without a file: exit %d, want %d", res.code, ExitUsage)
+	}
+}
+
+func TestServe(t *testing.T) {
+	dev := smobottest.New(t)
+	addr := freePort(t)
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan int, 1)
+	t.Setenv("SMOBOTCTL_CONFIG", tempConfig(t))
+	go func() {
+		args := []string{"smobotctl", "--host", dev.Host(), "--timeout", "1s", "serve", "--listen", addr, "-i", "1s"}
+		done <- Run(ctx, args, io.Discard, io.Discard, Build{})
+	}()
+	t.Cleanup(func() {
+		cancel()
+		if code := <-done; code != ExitOK {
+			t.Errorf("serve exited %d", code)
+		}
+	})
+	get := func(route string) (int, string) {
+		t.Helper()
+		var lastErr error
+		for range 100 {
+			resp, err := http.Get("http://" + addr + route)
+			if err != nil {
+				lastErr = err
+				time.Sleep(20 * time.Millisecond)
+				continue
+			}
+			defer func() { _ = resp.Body.Close() }()
+			body, _ := io.ReadAll(resp.Body)
+			return resp.StatusCode, string(body)
+		}
+		t.Fatalf("GET %s: %v", route, lastErr)
+		return 0, ""
+	}
+
+	code, metrics := get("/metrics")
+	if code != http.StatusOK {
+		t.Fatalf("/metrics: %d", code)
+	}
+	host := dev.Host()
+	for _, want := range []string{
+		fmt.Sprintf(`smobot_up{host=%q} 1`, host),
+		fmt.Sprintf(`smobot_grill_temperature{host=%q,unit="f"} 229`, host),
+		fmt.Sprintf(`smobot_setpoint_temperature{host=%q,unit="f"} 250`, host),
+		fmt.Sprintf(`smobot_food_temperature{host=%q,unit="f",probe="1"} 203`, host),
+		fmt.Sprintf(`smobot_damper_percent{host=%q} 52`, host),
+		fmt.Sprintf(`smobot_lid_open{host=%q} 0`, host),
+	} {
+		if !strings.Contains(metrics, want) {
+			t.Errorf("/metrics lacks %s\n%s", want, metrics)
+		}
+	}
+	// An unplugged probe is absent, not zero.
+	if strings.Contains(metrics, `probe="2"`) {
+		t.Errorf("/metrics exports the unplugged probe:\n%s", metrics)
+	}
+	if code, body := get("/status"); code != http.StatusOK || decode(t, body)["grill_temp"] != 229.0 {
+		t.Errorf("/status: %d %s", code, body)
+	}
+	if code, _ := get("/healthz"); code != http.StatusOK {
+		t.Errorf("/healthz: %d", code)
+	}
+
+	// Once the device goes away, temperatures stop being exported.
+	dev.Close()
+	deadline := time.Now().Add(10 * time.Second)
+	for time.Now().Before(deadline) {
+		if _, metrics = get("/metrics"); strings.Contains(metrics, fmt.Sprintf(`smobot_up{host=%q} 0`, host)) {
+			break
+		}
+		time.Sleep(200 * time.Millisecond)
+	}
+	if !strings.Contains(metrics, "} 0\n") || strings.Contains(metrics, "smobot_grill_temperature") {
+		t.Errorf("after the device went away, /metrics should report down and no temperatures:\n%s", metrics)
+	}
+	if code, _ := get("/healthz"); code != http.StatusServiceUnavailable {
+		t.Errorf("/healthz with the device gone: %d, want 503", code)
+	}
+}
+
+func TestServeFailsFast(t *testing.T) {
+	res := run(t, tempConfig(t), "--host", freePort(t), "--timeout", "1s", "serve", "--listen", freePort(t))
+	if res.code != ExitUnreachable {
+		t.Errorf("serve against a dead host: exit %d, want %d", res.code, ExitUnreachable)
 	}
 }
