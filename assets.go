@@ -1,12 +1,13 @@
 // Package smobotctl holds the agent-facing documents embedded in the binary.
 package smobotctl
 
-import _ "embed"
+import "embed"
 
-// Skill is the agent skill served by `smobotctl skill show`.
+// Skills holds the agent skills, one directory per skill under skills/, each
+// with a SKILL.md and optionally reference files beside it.
 //
-//go:embed skills/smobotctl/SKILL.md
-var Skill string
+//go:embed skills
+var Skills embed.FS
 
 // LLMs is the llms.txt overview served by `smobotctl skill show --llms`.
 //

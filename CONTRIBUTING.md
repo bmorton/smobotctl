@@ -37,6 +37,36 @@ not cover.
 - `skills/smobotctl/SKILL.md` and `llms.txt` teach AI agents to use the CLI and
   are embedded in the binary. Update them by hand when commands, flags, JSON
   output, exit codes or error codes change.
+- `skills/bbq-cooking/` is embedded too. When the meaning of a status field
+  changes, check its "Supervising a cook with a Smobot" section.
+
+## Adding a grill guide
+
+The `bbq-cooking` skill (`skills/bbq-cooking/`) teaches AI agents how to plan
+and run a cook. Its temperatures and timings apply to every grill; what is
+grill-specific (lighting, setups, vent settings, shutdown) lives in one file
+per grill under `skills/bbq-cooking/references/grills/`. Today that is only
+the Big Green Egg. Guides for kettles, offsets, pellet grills, drums and other
+kamados are very welcome.
+
+1. Copy `skills/bbq-cooking/references/grills/TEMPLATE.md` to
+   `<grill>.md` in the same directory (lower case, hyphens:
+   `weber-kettle.md`).
+2. Fill it in **from your own experience with the grill**. Give numbers a
+   person can act on (vent openings, minutes, how much fuel) and say which
+   model and size they are for. Temperatures as °F with °C in brackets.
+3. Do not repeat cooking temperatures or times; link to the cut references
+   instead. If your grill needs a cut cooked differently, say what changes
+   and why.
+4. Add a row for it to the table at the top of
+   `skills/bbq-cooking/references/grills/README.md`, and to the table in
+   `skills/bbq-cooking/SKILL.md` if agents should reach for it directly.
+5. Run `make test`: it checks that every link inside a skill resolves.
+6. Open a PR titled `docs(bbq-cooking): add <grill> guide`.
+
+Corrections to existing guides and cut references follow the same route.
+Food-safety figures (the safe minimums in `references/temperatures.md`) must
+cite USDA FSIS or an equivalent national authority.
 
 ## Conventional Commits
 

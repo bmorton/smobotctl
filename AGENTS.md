@@ -20,7 +20,8 @@ Looking for how to *use* the CLI as an agent? That is
 | `internal/smobot` | client for the device's local HTTP API and status normalization |
 | `internal/config` | the YAML config file (saved devices, units) |
 | `internal/smobottest` | a fake device for tests |
-| `skills/smobotctl/SKILL.md`, `llms.txt` | agent-facing usage docs, embedded in the binary by `assets.go` |
+| `skills/smobotctl/SKILL.md`, `llms.txt` | agent-facing usage docs for the CLI, embedded in the binary by `assets.go` |
+| `skills/bbq-cooking/` | agent skill for the cooking itself: temperatures, timing, grill guides. Embedded too |
 | `docs/reference.md` | generated command reference (`make docs`) |
 | `docs/smobot-api.md` | what is known about the device and cloud APIs |
 | `docs/PLAN.md` | roadmap |
@@ -48,6 +49,16 @@ The Smobot's API is undocumented and the device is fragile. Read
 reused, the timeout is long, and the setpoint write is form-encoded and always
 answers "OK". Do not "clean up" any of that. Do not add calls to endpoints
 that are not listed there as verified.
+
+## The cooking skill
+
+`skills/bbq-cooking/` is reference material people will cook and eat by.
+Do not change a temperature or time from memory: food-safety minimums follow
+USDA FSIS, and the rest should come from the contributor's experience or a
+source named in the PR. New grills go in
+`skills/bbq-cooking/references/grills/` from `TEMPLATE.md`; see "Adding a grill
+guide" in `CONTRIBUTING.md`. `make test` checks that links inside each skill
+resolve.
 
 Never run tests or experiments against a real device from CI or without the
 user asking; tests use `internal/smobottest`.
