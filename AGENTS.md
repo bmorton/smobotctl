@@ -38,6 +38,9 @@ needs a `BREAKING CHANGE:` footer:
 - Exit codes (the `Exit*` constants in `internal/cli/cli.go`) and error
   `code` strings.
 - Results on stdout, diagnostics and errors on stderr.
+- MCP tool names, their arguments, and the `code: message` shape of tool
+  errors (`internal/cli/mcp.go`). Tool results reuse the CLI's result structs,
+  so a JSON field change is an MCP change too.
 
 When you add or change a command, flag, JSON field, exit code or error code,
 update `skills/smobotctl/SKILL.md` and `llms.txt` in the same PR and run

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/urfave/cli/v3"
 
@@ -17,14 +18,22 @@ func envOutput() string { return os.Getenv("SMOBOTCTL_OUTPUT") }
 
 // configPath returns the config file in effect.
 func configPath(cmd *cli.Command) (string, error) {
-	if p := cmd.String(flagConfig); p != "" {
-		return p, nil
+	return configPathOr(cmd.String(flagConfig))
+}
+
+func configPathOr(path string) (string, error) {
+	if path != "" {
+		return path, nil
 	}
 	return config.DefaultPath()
 }
 
 func loadConfig(cmd *cli.Command) (*config.Config, string, error) {
-	path, err := configPath(cmd)
+	return loadConfigAt(cmd.String(flagConfig))
+}
+
+func loadConfigAt(flagPath string) (*config.Config, string, error) {
+	path, err := configPathOr(flagPath)
 	if err != nil {
 		return nil, "", &cliError{exit: ExitNoDevice, code: "config", err: err}
 	}
@@ -52,13 +61,29 @@ func (t *target) status(ctx context.Context) (*smobot.Status, error) {
 	return st, nil
 }
 
-// resolveTarget picks the device to talk to (--host, then --device, then the
-// config's default device) and its unit (--units, then the device's entry,
+// selection is what the global flags (or an MCP tool's arguments) say about
+// which device to use.
+type selection struct {
+	host, device, config, units string
+	timeout                     time.Duration
+}
+
+func selectionFrom(cmd *cli.Command) selection {
+	return selection{
+		host: cmd.String(flagHost), device: cmd.String(flagDevice), config: cmd.String(flagConfig),
+		units: cmd.String(flagUnits), timeout: cmd.Duration(flagTimeout),
+	}
+}
+
+func resolveTarget(cmd *cli.Command) (*target, error) { return selectionFrom(cmd).target() }
+
+// target picks the device to talk to (host, then named device, then the
+// config's default device) and its unit (explicit, then the device's entry,
 // then the config-wide default, then Fahrenheit).
-func resolveTarget(cmd *cli.Command) (*target, error) {
-	host := cmd.String(flagHost)
+func (sel selection) target() (*target, error) {
+	host := sel.host
 	u := fahrenheit
-	cfg, path, err := loadConfig(cmd)
+	cfg, path, err := loadConfigAt(sel.config)
 	switch {
 	case err != nil && host == "":
 		return nil, err
@@ -67,7 +92,7 @@ func resolveTarget(cmd *cli.Command) (*target, error) {
 			u = parseUnitsOr(cfg.Units, u)
 		}
 		if host == "" {
-			dev, err := configuredDevice(cmd, cfg, path)
+			dev, err := configuredDevice(sel.device, cfg, path)
 			if err != nil {
 				return nil, err
 			}
@@ -75,16 +100,15 @@ func resolveTarget(cmd *cli.Command) (*target, error) {
 			u = parseUnitsOr(dev.Units, u)
 		}
 	}
-	u = parseUnitsOr(cmd.String(flagUnits), u)
-	client, err := smobot.NewClient(host, cmd.Duration(flagTimeout))
+	u = parseUnitsOr(sel.units, u)
+	client, err := smobot.NewClient(host, sel.timeout)
 	if err != nil {
 		return nil, usageErrorf("%v", err)
 	}
 	return &target{Client: client, units: u}, nil
 }
 
-func configuredDevice(cmd *cli.Command, cfg *config.Config, path string) (config.Device, error) {
-	name := cmd.String(flagDevice)
+func configuredDevice(name string, cfg *config.Config, path string) (config.Device, error) {
 	if name == "" {
 		var ok bool
 		if name, ok = cfg.DefaultDevice(); !ok {

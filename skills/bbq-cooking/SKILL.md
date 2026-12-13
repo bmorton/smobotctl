@@ -79,7 +79,8 @@ indirect heat, how to hold a temperature, and how fast it recovers.
 ## Supervising a cook with a Smobot
 
 If the grill has a Smobot controller and `smobotctl` is available, use the
-`smobotctl` skill for the commands. What the readings mean for the cook:
+`smobotctl` skill for the commands (or its MCP tools: `status`,
+`set_setpoint`, `cook_summary`). What the readings mean for the cook:
 
 | Reading | Cooking meaning |
 |---|---|

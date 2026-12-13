@@ -33,6 +33,11 @@ linters:
   exclusions:
     generated: lax
     rules:
+      # Struct tags cannot be wrapped, and the MCP schema descriptions in
+      # them are long.
+      - linters:
+          - lll
+        source: 'jsonschema:"'
       # Repeated literals, slice growth and long runs of assertions in tests
       # are not worth abstracting.
       - linters:
