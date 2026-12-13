@@ -106,9 +106,8 @@ What it would add over local:
 What it costs:
 
 - Storing account credentials or tokens (keychain work on three platforms).
-- A dependency on an undocumented service from a small vendor; the vendor's
-  own example response leaks the account's password hash, which says something
-  about how carefully it is kept.
+- A dependency on an undocumented service that could change or go away
+  without notice.
 - A second code path where units, field names and "online" semantics differ
   from local.
 

@@ -77,6 +77,9 @@ jobs:
     with:
       base64-subjects: ${{ needs.goreleaser.outputs.hashes }}
       upload-assets: true
+      # This workflow is called from a push to main, not a tag push, so the
+      # generator has to be told which release to attach the provenance to.
+      upload-tag-name: ${{ inputs.tag }}
       # The repository is private for now. Signing and provenance write the
       # repo name to the public Rekor transparency log; that is acceptable
       # because the repo is going public. Remove this once it is.
