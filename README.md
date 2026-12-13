@@ -72,6 +72,7 @@ The Smobot's own menu shows its IP address once it has joined your Wi-Fi.
 | `smobotctl raw [path]` | the device's untouched response |
 | `smobotctl simulate [--speed 60]` | a simulated Smobot to try all of the above against |
 | `smobotctl skill list\|show\|install` | the guides for AI agents |
+| `smobotctl mcp` | an MCP server (stdio) with the same operations and the guides |
 
 Global flags: `--host`/`-H`, `--device`/`-d`, `--output`/`-o text|json`,
 `--units`/`-u f|c`, `--timeout`, `--config`. Full detail in the
@@ -138,6 +139,32 @@ smobotctl skill list                     # what is included
 smobotctl skill show bbq-cooking         # print one, for any other agent
 smobotctl skill show bbq-cooking --file references/pork.md
 ```
+
+### MCP
+
+For agents that use MCP tools rather than a shell, the same binary is an MCP
+server over stdio:
+
+```sh
+claude mcp add smobot -- smobotctl mcp                      # Claude Code
+claude mcp add smobot -- smobotctl --host 192.168.1.50 mcp  # with an explicit device
+```
+
+```json
+{"mcpServers": {"smobot": {"command": "smobotctl", "args": ["--host", "192.168.1.50", "mcp"]}}}
+```
+
+| Tool | |
+|---|---|
+| `status` | one reading |
+| `set_setpoint` | change the target; `dry_run` to check first |
+| `wifi` | network and signal strength |
+| `discover`, `list_devices` | find and list devices |
+| `cook_summary` | summarize a `watch --log` file |
+| `list_guides`, `read_guide` | the cooking and usage guides, so the agent looks temperatures up instead of guessing |
+
+The guides are also exposed as MCP resources (`smobotctl://guides/...`). Tool
+results have the same fields as `-o json`.
 
 [`llms.txt`](llms.txt) is the short index. Cook on something other than a
 kamado? [Grill guides are wanted](CONTRIBUTING.md#adding-a-grill-guide).

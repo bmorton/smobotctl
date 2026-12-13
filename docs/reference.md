@@ -357,6 +357,16 @@ Shows a list of commands or help for one command
 
 Shows a list of commands or help for one command
 
+## mcp
+
+serve the device and the cooking guides to an AI agent over MCP (stdio)
+
+**--help, -h**: show help (default: false)
+
+### help, h
+
+Shows a list of commands or help for one command
+
 ## version
 
 print version information

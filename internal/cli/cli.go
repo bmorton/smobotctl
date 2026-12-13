@@ -158,6 +158,7 @@ func New(build Build, stdout, stderr io.Writer) *cli.Command {
 			rawCommand(),
 			simulateCommand(),
 			skillCommand(),
+			mcpCommand(build),
 			versionCommand(build),
 			docsCommand(),
 		},

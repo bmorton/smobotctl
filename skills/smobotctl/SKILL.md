@@ -13,6 +13,13 @@ For what the numbers should be (pit and internal temperatures, timing, when a
 cut is done, how to set up the fire), use the `bbq-cooking` skill:
 `smobotctl skill show bbq-cooking`.
 
+If you have this server's MCP tools instead of a shell (`status`,
+`set_setpoint`, `wifi`, `discover`, `cook_summary`, `read_guide`), everything
+below still applies: the tools return the same fields as `-o json`, and a
+failed call's message starts with the error code from the table at the end
+(`inactive: ...`, `unreachable: ...`). There is no `wait` tool; poll `status`
+no faster than every 30 seconds.
+
 ## Rules that matter
 
 1. **Always pass `-o json`.** The JSON is the stable contract; text output is

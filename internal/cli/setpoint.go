@@ -73,6 +73,11 @@ func setpointCommand() *cli.Command {
 	}
 }
 
+// setpointOptions are the switches of `setpoint set`.
+type setpointOptions struct {
+	dryRun, noVerify, force bool
+}
+
 func setSetpoint(ctx context.Context, cmd *cli.Command) error {
 	if cmd.NArg() != 1 {
 		return usageErrorf("setpoint set takes exactly one temperature, e.g. `smobotctl setpoint set 225`")
@@ -81,34 +86,11 @@ func setSetpoint(ctx context.Context, cmd *cli.Command) error {
 	if err != nil {
 		return err
 	}
-	want, err := parseTemp(cmd.Args().First(), t.units)
-	if err != nil {
-		return usageErrorf("%v", err)
-	}
-	force := cmd.Bool("force")
-	if lo, hi := setpointBounds(t.units); (want < lo || want > hi) && !force {
-		return usageErrorf("setpoint %s is outside the device's range of %d-%d%s; pass --force to send it anyway",
-			formatTemp(&want, t.units), lo, hi, t.units.label())
-	}
-	before, err := t.status(ctx)
+	res, err := t.changeSetpoint(ctx, cmd.Args().First(), setpointOptions{
+		dryRun: cmd.Bool("dry-run"), noVerify: cmd.Bool("no-verify"), force: cmd.Bool("force"),
+	})
 	if err != nil {
 		return err
-	}
-	res := &setpointResult{
-		Host: t.Host(), Units: string(t.units), Requested: want,
-		Previous: before.Setpoint, Setpoint: before.Setpoint, DryRun: cmd.Bool("dry-run"),
-	}
-	if !before.Active() && !force {
-		return &cliError{
-			exit: ExitRejected, code: "inactive",
-			err:  fmt.Errorf("the controller at %s is inactive and ignores setpoint changes", t.Host()),
-			hint: "start a cook on the Smobot itself first; --force sends the change regardless",
-		}
-	}
-	if !res.DryRun {
-		if err := t.applySetpoint(ctx, res, !cmd.Bool("no-verify")); err != nil {
-			return err
-		}
 	}
 	return emit(cmd, res, func(w io.Writer) error {
 		change := fmt.Sprintf("%s: %s -> %s",
@@ -123,6 +105,40 @@ func setSetpoint(ctx context.Context, cmd *cli.Command) error {
 		}
 		return err
 	})
+}
+
+// changeSetpoint validates a temperature argument against the device's range
+// and state, sends it, and reads it back.
+func (t *target) changeSetpoint(ctx context.Context, arg string, opts setpointOptions) (*setpointResult, error) {
+	want, err := parseTemp(arg, t.units)
+	if err != nil {
+		return nil, usageErrorf("%v", err)
+	}
+	if lo, hi := setpointBounds(t.units); (want < lo || want > hi) && !opts.force {
+		return nil, usageErrorf("setpoint %s is outside the device's range of %d-%d%s; pass --force to send it anyway",
+			formatTemp(&want, t.units), lo, hi, t.units.label())
+	}
+	before, err := t.status(ctx)
+	if err != nil {
+		return nil, err
+	}
+	res := &setpointResult{
+		Host: t.Host(), Units: string(t.units), Requested: want,
+		Previous: before.Setpoint, Setpoint: before.Setpoint, DryRun: opts.dryRun,
+	}
+	if !before.Active() && !opts.force {
+		return nil, &cliError{
+			exit: ExitRejected, code: "inactive",
+			err:  fmt.Errorf("the controller at %s is inactive and ignores setpoint changes", t.Host()),
+			hint: "start a cook on the Smobot itself first; --force sends the change regardless",
+		}
+	}
+	if !res.DryRun {
+		if err := t.applySetpoint(ctx, res, !opts.noVerify); err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
 }
 
 // applySetpoint sends the new setpoint and, when verify is set, re-reads the

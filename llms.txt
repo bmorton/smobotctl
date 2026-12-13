@@ -26,6 +26,12 @@ Quick start for agents:
   detected. The `units` field states what smobotctl assumed.
 - `null` readings mean "not reported", never zero.
 
+MCP: `smobotctl mcp` serves the same operations over stdio as tools (`status`,
+`set_setpoint`, `wifi`, `discover`, `list_devices`, `cook_summary`) and the
+guides as `list_guides` / `read_guide` and as resources. Results have the same
+fields as `-o json`; failures are tool errors that start with the CLI's error
+code (`inactive: ...`).
+
 Core commands:
 
 - `smobotctl -o json status`: one reading (state, grill, setpoint, two food
