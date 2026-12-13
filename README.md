@@ -71,6 +71,7 @@ The Smobot's own menu shows its IP address once it has joined your Wi-Fi.
 | `smobotctl discover [--save] [--subnet CIDR]` | find Smobots on the network |
 | `smobotctl wifi [--networks]` | the network the device is on and its signal strength |
 | `smobotctl config add\|list\|use\|remove\|units` | saved devices |
+| `smobotctl init [dir]` | set up a repository for settings, recipes and cook records, to work in with an agent |
 | `smobotctl raw [path]` | the device's untouched response |
 | `smobotctl simulate [--speed 60]` | a simulated Smobot to try all of the above against |
 | `smobotctl skill list\|show\|install` | the guides for AI agents |
@@ -143,6 +144,22 @@ smobotctl skill show bbq-cooking         # print one, for any other agent
 smobotctl skill show bbq-cooking --file references/pork.md
 ```
 
+### A repository to cook from
+
+Keep your settings, recipes, preferences and a record of every cook in one
+directory, and work in it with an agent:
+
+```sh
+smobotctl --host 192.168.1.50 init ~/cooking
+cd ~/cooking && claude
+```
+
+`init` writes `smobotctl.yaml` (so nothing there needs `--host`), an
+`AGENTS.md` that tells the agent how to plan, log and write up a cook, both
+skills, an `.mcp.json`, and `notes/`, `recipes/` and `cooks/`. Run it again
+after an upgrade to refresh the skills; it leaves your files alone.
+[More](https://smobotctl.bmorton.dev/docs/repository/).
+
 ### MCP
 
 For agents that use MCP tools rather than a shell, the same binary is an MCP
@@ -206,6 +223,10 @@ devices:
     host: 10.0.30.12
     units: c
 ```
+
+A `smobotctl.yaml` in the directory you are in, or in one above it, is used
+in place of that file. That is how a cooking repository carries its own
+settings.
 
 | Environment variable | Same as |
 |---|---|

@@ -41,6 +41,30 @@ func DefaultPath() (string, error) {
 	return filepath.Join(dir, "smobotctl", "config.yaml"), nil
 }
 
+// ProjectFile is the name of a config file kept in a directory of its own,
+// such as a repository of cooking notes. Commands run in that directory or
+// below it use it in place of the user's config.
+const ProjectFile = "smobotctl.yaml"
+
+// FindProject returns the nearest ProjectFile in dir or a directory above it.
+func FindProject(dir string) (string, bool) {
+	dir, err := filepath.Abs(dir)
+	if err != nil {
+		return "", false
+	}
+	for {
+		path := filepath.Join(dir, ProjectFile)
+		if info, err := os.Stat(path); err == nil && info.Mode().IsRegular() {
+			return path, true
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			return "", false
+		}
+		dir = parent
+	}
+}
+
 // Load reads the config at path. A missing file is an empty config.
 func Load(path string) (*Config, error) {
 	cfg := &Config{Devices: map[string]Device{}}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "smobot": {
+      "command": "smobotctl",
+      "args": ["mcp"]
+    }
+  }
+}

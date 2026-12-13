@@ -203,23 +203,9 @@ func skillInstall(_ context.Context, cmd *cli.Command) error {
 		}
 		dir = filepath.Join(home, ".claude", "skills")
 	}
-	installed := make([]string, 0, len(chosen))
-	for _, skill := range chosen {
-		dest := filepath.Join(dir, skill.Name)
-		for _, file := range skill.Files {
-			data, err := fs.ReadFile(smobotctl.Skills, path.Join("skills", skill.Name, file))
-			if err != nil {
-				return err
-			}
-			target := filepath.Join(dest, filepath.FromSlash(file))
-			if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
-				return err
-			}
-			if err := os.WriteFile(target, data, 0o644); err != nil {
-				return err
-			}
-		}
-		installed = append(installed, dest)
+	installed, err := installSkills(dir, chosen)
+	if err != nil {
+		return err
 	}
 	return emit(cmd, map[string]any{"installed": installed}, func(w io.Writer) error {
 		for _, dest := range installed {
@@ -229,4 +215,28 @@ func skillInstall(_ context.Context, cmd *cli.Command) error {
 		}
 		return nil
 	})
+}
+
+// installSkills writes each skill to dir/<skill>/, replacing files from an
+// earlier install, and returns the directories written.
+func installSkills(dir string, chosen []skillInfo) ([]string, error) {
+	installed := make([]string, 0, len(chosen))
+	for _, skill := range chosen {
+		dest := filepath.Join(dir, skill.Name)
+		for _, file := range skill.Files {
+			data, err := fs.ReadFile(smobotctl.Skills, path.Join("skills", skill.Name, file))
+			if err != nil {
+				return nil, err
+			}
+			target := filepath.Join(dest, filepath.FromSlash(file))
+			if err := os.MkdirAll(filepath.Dir(target), 0o755); err != nil {
+				return nil, err
+			}
+			if err := os.WriteFile(target, data, 0o644); err != nil {
+				return nil, err
+			}
+		}
+		installed = append(installed, dest)
+	}
+	return installed, nil
 }

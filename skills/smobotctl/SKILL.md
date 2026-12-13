@@ -43,6 +43,20 @@ no faster than every 30 seconds.
 6. **Changing the setpoint changes a live fire.** Only do it when the user
    asked for that temperature. Use `--dry-run` if you want to show them first.
 
+## A cooking repository
+
+`smobotctl init [dir]` sets a directory up to be worked in with an agent:
+`smobotctl.yaml` (the device, so no command there needs `--host`),
+`AGENTS.md`, these skills under `.claude/skills/`, `.mcp.json`,
+`notes/preferences.md`, `recipes/` and `cooks/`. It never replaces a file
+that exists (the skills excepted), so it is safe to run again after an
+upgrade. JSON result: `dir`, `config`, `created`, `skipped`, `skills`.
+
+If you are working in such a repository, its `AGENTS.md` says how: read
+`notes/preferences.md` and past cooks in `cooks/` before planning, keep each
+cook's readings in `cooks/<date>-<what>/log.jsonl` (`watch --log` creates the
+directory), and write up `notes.md` when it is done.
+
 ## Selecting the device
 
 In order of precedence: `--host <ip>` (or `SMOBOT_HOST`), `--device <name>`
@@ -55,6 +69,11 @@ smobotctl -o json discover --subnet 10.0.30.0/24   # device on another VLAN
 smobotctl config add patio 192.168.1.50    # save by hand
 smobotctl -o json config list
 ```
+
+The saved devices live in a config file. If the working directory, or one
+above it, holds a `smobotctl.yaml`, that file is the config and the user's own
+is not read; `--config` (or `SMOBOTCTL_CONFIG`) overrides both.
+`smobotctl -o json config path` says which file is in effect.
 
 Exit `4` with code `no_device` means nothing is selected: run `discover` or ask
 the user for the IP. An empty `devices` list from `discover` is exit `0`; try

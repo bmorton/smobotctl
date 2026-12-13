@@ -20,6 +20,7 @@ Looking for how to *use* the CLI as an agent? That is
 | `internal/smobot` | client for the device's local HTTP API and status normalization |
 | `internal/cooklog` | reads a `watch --log` file and summarizes the cook |
 | `internal/config` | the YAML config file (saved devices, units) |
+| `internal/cli/templates/project` | the files `smobotctl init` writes into a user's cooking repository |
 | `internal/smobottest` | a fake device with a fixed payload, for tests |
 | `internal/sim` | the simulated device behind `smobotctl simulate`: same API, with a cook model |
 | `skills/smobotctl/SKILL.md`, `llms.txt` | agent-facing usage docs for the CLI, embedded in the binary by `assets.go` |
