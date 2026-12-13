@@ -99,6 +99,42 @@ Each stdout line is one compact status object. A failed poll writes an error
 object to stderr and polling continues; after `--max-failures` (default 5)
 consecutive failures it exits `3`.
 
+## Keeping a record, and asking how the cook is going
+
+Start a logging watch at the beginning of a cook and leave it running in the
+background. `summary` then answers "how is it going" and "when will it be
+done" from the log, without touching the device.
+
+```sh
+smobotctl watch --log brisket.jsonl --interval 30s > /dev/null &
+smobotctl -o json summary brisket.jsonl --food1-target 203
+```
+
+```json
+{"readings": 412, "skipped_lines": 0, "units": "f",
+ "start": "2026-07-04T08:00:00Z", "end": "2026-07-04T11:26:00Z", "duration_seconds": 12360,
+ "grill": {"min": 71, "max": 262, "avg": 247.3, "last": 251, "setpoint": 250,
+           "in_range_percent": 93.1, "tolerance": 15},
+ "food1": {"first": 41, "last": 158, "max": 158, "rate_per_hour": 9.5, "target": 203,
+           "reached": false, "eta_seconds": 17052, "eta": "2026-07-04T16:10:12Z"},
+ "food2": null,
+ "damper": {"avg": 34.2, "last": 28},
+ "lid_open_readings": 3}
+```
+
+- `--log` appends, so restarting the watch continues the same file. Use one
+  file per cook.
+- `rate_per_hour` is the rise over the last `--window` (default 30m); `null`
+  with under 5 minutes of history.
+- **Treat `eta` as a rough guide and say so.** It is a straight line from the
+  recent rate. Before and during the stall (roughly 150-170°F / 65-77°C in a
+  brisket or pork butt) the rate collapses and the ETA runs hours long or goes
+  `null`; it becomes useful once the temperature is climbing again. Never
+  promise a serving time from it.
+- `in_range_percent` is the share of active readings within `--tolerance`
+  (default 15) degrees of the setpoint: how steady the fire has been.
+- A probe that never read is `null`. `summary -` reads the log from stdin.
+
 ## Waiting for something to happen
 
 `wait` blocks until a condition holds, then prints the reading that satisfied

@@ -92,6 +92,11 @@ If the grill has a Smobot controller and `smobotctl` is available, use the
 - Poll every 30-60 seconds at most; a cook changes slowly. To be told when
   something happens, use `smobotctl wait` with a deadline instead of polling:
   food at its pull temperature, pit settled, or pit falling.
+- At the start of a long cook, start `smobotctl watch --log <file>` in the
+  background. `smobotctl summary <file> --food1-target <pull temp>` then gives
+  pit stability, the food's rate of rise and a rough ETA whenever the user
+  asks how it is going. The ETA is a straight-line guess: unreliable until
+  the stall is over.
 - **The stall is normal.** A brisket or butt sitting at 150-170°F (65-77°C)
   for hours is evaporative cooling, not a problem. Do not raise the setpoint
   to push through unless the user is short on time; see

@@ -587,3 +587,42 @@ func TestWifi(t *testing.T) {
 		}
 	}
 }
+
+func TestWatchLogAndSummary(t *testing.T) {
+	dev := smobottest.New(t)
+	cfg := tempConfig(t)
+	log := filepath.Join(t.TempDir(), "cook.jsonl")
+
+	res := run(t, cfg, "--host", dev.Host(), "watch", "--log", log, "-i", "1s", "-n", "2")
+	if res.code != ExitOK {
+		t.Fatalf("watch --log: exit %d: %s", res.code, res.stderr)
+	}
+	// Appending, not truncating: a restarted watch continues the same log.
+	if res := run(t, cfg, "--host", dev.Host(), "-o", "json", "watch", "--log", log, "-n", "1"); res.code != ExitOK {
+		t.Fatalf("second watch --log: exit %d: %s", res.code, res.stderr)
+	}
+
+	res = run(t, cfg, "-o", "json", "summary", log, "--food1-target", "203")
+	if res.code != ExitOK {
+		t.Fatalf("summary: exit %d: %s", res.code, res.stderr)
+	}
+	got := decode(t, res.stdout)
+	food1, _ := got["food1"].(map[string]any)
+	if got["readings"] != 3.0 || food1["last"] != 203.0 || food1["reached"] != true || got["food2"] != nil {
+		t.Errorf("unexpected summary: %s", res.stdout)
+	}
+
+	res = run(t, cfg, "summary", log)
+	for _, want := range []string{"3 readings", "229°F now", "setpoint 250°F", "Food 1", "Damper"} {
+		if !strings.Contains(res.stdout, want) {
+			t.Errorf("summary output lacks %q:\n%s", want, res.stdout)
+		}
+	}
+
+	if res := run(t, cfg, "summary", filepath.Join(t.TempDir(), "missing.jsonl")); res.code != ExitUsage {
+		t.Errorf("summary of a missing file: exit %d, want %d", res.code, ExitUsage)
+	}
+	if res := run(t, cfg, "summary"); res.code != ExitUsage {
+		t.Errorf("summary without a file: exit %d, want %d", res.code, ExitUsage)
+	}
+}

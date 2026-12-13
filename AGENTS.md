@@ -18,6 +18,7 @@ Looking for how to *use* the CLI as an agent? That is
 | `cmd/smobotctl` | `main`: version vars and signal handling only |
 | `internal/cli` | the [urfave/cli v3](https://cli.urfave.org/) command tree, output, exit codes |
 | `internal/smobot` | client for the device's local HTTP API and status normalization |
+| `internal/cooklog` | reads a `watch --log` file and summarizes the cook |
 | `internal/config` | the YAML config file (saved devices, units) |
 | `internal/smobottest` | a fake device with a fixed payload, for tests |
 | `internal/sim` | the simulated device behind `smobotctl simulate`: same API, with a cook model |

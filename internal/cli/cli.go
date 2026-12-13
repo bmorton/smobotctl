@@ -150,6 +150,7 @@ func New(build Build, stdout, stderr io.Writer) *cli.Command {
 			statusCommand(),
 			watchCommand(),
 			waitCommand(),
+			summaryCommand(),
 			setpointCommand(),
 			discoverCommand(),
 			wifiCommand(),
