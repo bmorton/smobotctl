@@ -1,0 +1,168 @@
+# smobotctl
+
+A command-line tool for the [Smobot](https://smobot.com) kamado/BBQ damper
+controller. It talks to the device over your local network: no cloud account,
+no login, just the device's IP address.
+
+Built to be pleasant at a terminal and dependable when an AI agent is driving.
+
+> **Status: pre-1.0 and not yet proven on hardware.** The Smobot's API is
+> undocumented; smobotctl is built from other people's working clients
+> ([what we know and how sure we are](docs/smobot-api.md)).
+
+```console
+$ smobotctl status
+Smobot     192.168.1.50 (active)
+Grill      219°F
+Setpoint   225°F
+Food 1     141°F
+Food 2     -
+Damper     30%
+Lid        closed
+Cook time  00:00:00
+
+$ smobotctl setpoint set 250
+setpoint on 192.168.1.50: 225°F -> 250°F (confirmed)
+```
+
+## Install
+
+```sh
+go install github.com/bmorton/smobotctl/cmd/smobotctl@latest
+```
+
+Or build from a checkout with `make build` (binary in `bin/`). Release
+binaries for Linux, macOS and Windows are attached to each
+[GitHub release](https://github.com/bmorton/smobotctl/releases).
+
+## Find your Smobot
+
+```sh
+smobotctl discover --save
+```
+
+This scans the networks your machine is on and saves what it finds, so later
+commands need no address. If the Smobot is on another network (an IoT VLAN),
+name it: `smobotctl discover --subnet 10.0.30.0/24 --save`.
+
+Or skip the config file entirely:
+
+```sh
+smobotctl --host 192.168.1.50 status
+export SMOBOT_HOST=192.168.1.50
+```
+
+The Smobot's own menu shows its IP address once it has joined your Wi-Fi.
+
+## Commands
+
+| | |
+|---|---|
+| `smobotctl status` | one reading: grill, setpoint, food probes, damper, lid |
+| `smobotctl watch [-i 30s] [-n 10]` | a line per reading until interrupted |
+| `smobotctl setpoint get` | the current target |
+| `smobotctl setpoint set 225` | change the target (`225f` and `107c` also work) |
+| `smobotctl discover [--save] [--subnet CIDR]` | find Smobots on the network |
+| `smobotctl config add\|list\|use\|remove\|units` | saved devices |
+| `smobotctl raw [path]` | the device's untouched response |
+| `smobotctl skill show\|install` | the usage guide for AI agents |
+
+Global flags: `--host`/`-H`, `--device`/`-d`, `--output`/`-o text|json`,
+`--units`/`-u f|c`, `--timeout`, `--config`. Full detail in the
+[command reference](docs/reference.md) or `smobotctl <command> --help`.
+
+## Things worth knowing
+
+**Celsius.** The Smobot reports bare numbers in whichever unit you chose on
+the controller, and gives no hint which. smobotctl assumes Fahrenheit. If
+yours is set to Celsius, say so once:
+
+```sh
+smobotctl config units c          # or --units c on any command
+```
+
+**It is slow.** The device can take many seconds to answer and handles one
+request at a time. smobotctl waits up to 30 seconds and retries reads once.
+Avoid running several pollers (smobotctl, Home Assistant, the phone app on
+Wi-Fi) against it at high frequency.
+
+**Setpoint changes need an active cook.** The device ignores them otherwise,
+and there is no way to start a cook remotely. It also answers "OK" whether or
+not it took the value, so smobotctl reads the setpoint back and tells you if
+it did not stick. Use multiples of 5.
+
+**No security.** The device's API has no password. Anyone on your network can
+do what smobotctl does.
+
+## Scripting and agents
+
+Every command takes `-o json`. Results go to stdout, errors to stderr, and the
+exit code says what kind of failure it was:
+
+| exit | meaning |
+|---|---|
+| 0 | ok |
+| 1 | other error |
+| 2 | bad flags or arguments |
+| 3 | device unreachable |
+| 4 | no device selected, or unusable config |
+| 5 | the device refused or did not apply a change |
+
+```sh
+smobotctl -o json status | jq .grill_temp
+smobotctl -o json watch -i 30s | jq --unbuffered -c '{t: .timestamp, grill: .grill_temp, food: .food1_temp}'
+```
+
+Readings the device is not reporting (an unplugged probe) are `null`.
+
+For AI agents there is a skill that covers the output schema, the setpoint
+rules and what to do for each error:
+
+```sh
+smobotctl skill install     # into ~/.claude/skills for Claude Code
+smobotctl skill show        # print it, for any other agent
+```
+
+It is the same file as [`skills/smobotctl/SKILL.md`](skills/smobotctl/SKILL.md);
+[`llms.txt`](llms.txt) is the short index.
+
+## Configuration
+
+`smobotctl config path` prints the file's location
+(`~/.config/smobotctl/config.yaml` on Linux). It is plain YAML:
+
+```yaml
+default: patio
+units: f
+devices:
+  patio:
+    host: 192.168.1.50
+  cabin:
+    host: 10.0.30.12
+    units: c
+```
+
+| Environment variable | Same as |
+|---|---|
+| `SMOBOT_HOST` | `--host` |
+| `SMOBOT_DEVICE` | `--device` |
+| `SMOBOTCTL_OUTPUT` | `--output` |
+| `SMOBOTCTL_UNITS` | `--units` |
+| `SMOBOTCTL_TIMEOUT` | `--timeout` |
+| `SMOBOTCTL_CONFIG` | `--config` |
+
+## What it does not do
+
+The device's local API has no way to start or stop a cook, set food probe
+alarms, run ramp programs, tune the PID or show history, so neither does
+smobotctl. Local alerts, logging and a `wait` command are next on the
+[roadmap](docs/PLAN.md), which also covers what the mySMOBOT cloud API would
+add and why it is not used so far.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md); AI coding agents, [AGENTS.md](AGENTS.md).
+
+## License
+
+[MIT](LICENSE). Not affiliated with Smobot.

@@ -1,0 +1,387 @@
+package cli
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"net/netip"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/bmorton/smobotctl/internal/smobottest"
+)
+
+type result struct {
+	stdout, stderr string
+	code           int
+}
+
+// run executes the CLI with an isolated config file and environment.
+func run(t *testing.T, cfgPath string, args ...string) result {
+	t.Helper()
+	ambient := []string{"SMOBOT_HOST", "SMOBOT_DEVICE", "SMOBOTCTL_OUTPUT", "SMOBOTCTL_UNITS", "SMOBOTCTL_TIMEOUT"}
+	for _, env := range ambient {
+		t.Setenv(env, "")
+		_ = os.Unsetenv(env)
+	}
+	t.Setenv("SMOBOTCTL_CONFIG", cfgPath)
+	var stdout, stderr bytes.Buffer
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	code := Run(ctx, append([]string{"smobotctl"}, args...), &stdout, &stderr, Build{Version: "test"})
+	return result{stdout.String(), stderr.String(), code}
+}
+
+func tempConfig(t *testing.T) string {
+	return filepath.Join(t.TempDir(), "smobotctl", "config.yaml")
+}
+
+func decode(t *testing.T, s string) map[string]any {
+	t.Helper()
+	var v map[string]any
+	if err := json.Unmarshal([]byte(s), &v); err != nil {
+		t.Fatalf("output is not a JSON object: %v\n%s", err, s)
+	}
+	return v
+}
+
+func TestStatusText(t *testing.T) {
+	dev := smobottest.New(t)
+	res := run(t, tempConfig(t), "--host", dev.Host(), "status")
+	if res.code != ExitOK {
+		t.Fatalf("exit %d: %s", res.code, res.stderr)
+	}
+	for _, want := range []string{"(active)", "229°F", "250°F", "203°F", "52%", "closed", "01:23:45"} {
+		if !strings.Contains(res.stdout, want) {
+			t.Errorf("status output lacks %q:\n%s", want, res.stdout)
+		}
+	}
+}
+
+// The device reports bare numbers in its own unit: --units relabels them and
+// must not convert them.
+func TestStatusUnitsLabelOnly(t *testing.T) {
+	dev := smobottest.New(t)
+	res := run(t, tempConfig(t), "--host", dev.Host(), "--units", "c", "status")
+	if !strings.Contains(res.stdout, "250°C") {
+		t.Errorf("status should label the raw setpoint as Celsius:\n%s", res.stdout)
+	}
+	res = run(t, tempConfig(t), "--host", dev.Host(), "--units", "c", "-o", "json", "status")
+	if got := decode(t, res.stdout); got["units"] != "c" || got["setpoint"] != 250.0 {
+		t.Errorf("unexpected JSON: %s", res.stdout)
+	}
+}
+
+func TestStatusInactive(t *testing.T) {
+	dev := smobottest.New(t)
+	dev.Replace(smobottest.InactivePayload())
+	res := run(t, tempConfig(t), "--host", dev.Host(), "-o", "json", "status")
+	got := decode(t, res.stdout)
+	if got["state"] != "inactive" || got["lid_open"] != nil || got["damper_percent"] != nil {
+		t.Errorf("unexpected inactive status: %s", res.stdout)
+	}
+}
+
+func TestStatusJSON(t *testing.T) {
+	dev := smobottest.New(t)
+	// Global flags are accepted after the subcommand too.
+	res := run(t, tempConfig(t), "status", "--host", dev.Host(), "-o", "json")
+	if res.code != ExitOK {
+		t.Fatalf("exit %d: %s", res.code, res.stderr)
+	}
+	got := decode(t, res.stdout)
+	if got["state"] != "active" || got["units"] != "f" || got["grill_temp"] != 229.0 || got["setpoint"] != 250.0 {
+		t.Errorf("unexpected status: %s", res.stdout)
+	}
+	if v, ok := got["food2_temp"]; !ok || v != nil {
+		t.Errorf("food2_temp = %v (present %v), want an explicit null", v, ok)
+	}
+}
+
+func TestNoDevice(t *testing.T) {
+	res := run(t, tempConfig(t), "status")
+	if res.code != ExitNoDevice {
+		t.Errorf("exit %d, want %d", res.code, ExitNoDevice)
+	}
+	if !strings.Contains(res.stderr, "no device selected") || !strings.Contains(res.stderr, "hint:") {
+		t.Errorf("stderr should explain and hint:\n%s", res.stderr)
+	}
+}
+
+func TestUnreachableJSONError(t *testing.T) {
+	dev := smobottest.New(t)
+	host := dev.Host()
+	dev.Close()
+	res := run(t, tempConfig(t), "-o", "json", "--host", host, "--timeout", "1s", "status")
+	if res.code != ExitUnreachable {
+		t.Fatalf("exit %d, want %d: %s", res.code, ExitUnreachable, res.stderr)
+	}
+	if res.stdout != "" {
+		t.Errorf("stdout should be empty on failure, got %q", res.stdout)
+	}
+	errObj, _ := decode(t, res.stderr)["error"].(map[string]any)
+	if errObj["code"] != "unreachable" {
+		t.Errorf("error code = %v, want unreachable: %s", errObj["code"], res.stderr)
+	}
+}
+
+func TestUsageError(t *testing.T) {
+	res := run(t, tempConfig(t), "status", "--no-such-flag")
+	if res.code != ExitUsage {
+		t.Errorf("exit %d, want %d: %s", res.code, ExitUsage, res.stderr)
+	}
+	res = run(t, tempConfig(t), "-o", "yaml", "status")
+	if res.code != ExitUsage {
+		t.Errorf("exit %d for a bad --output, want %d: %s", res.code, ExitUsage, res.stderr)
+	}
+}
+
+func TestSetpointSet(t *testing.T) {
+	dev := smobottest.New(t)
+	res := run(t, tempConfig(t), "--host", dev.Host(), "-o", "json", "setpoint", "set", "275")
+	if res.code != ExitOK {
+		t.Fatalf("exit %d: %s", res.code, res.stderr)
+	}
+	got := decode(t, res.stdout)
+	if got["previous"] != 250.0 || got["setpoint"] != 275.0 || got["verified"] != true || got["units"] != "f" {
+		t.Errorf("unexpected result: %s", res.stdout)
+	}
+	if dev.Setpoint() != 275 {
+		t.Errorf("device setpoint = %v, want 275", dev.Setpoint())
+	}
+}
+
+func TestSetpointCelsiusArgument(t *testing.T) {
+	dev := smobottest.New(t)
+	res := run(t, tempConfig(t), "--host", dev.Host(), "setpoint", "set", "107c")
+	if res.code != ExitOK {
+		t.Fatalf("exit %d: %s", res.code, res.stderr)
+	}
+	if dev.Setpoint() != 225 {
+		t.Errorf("device setpoint = %v, want 225 (107°C)", dev.Setpoint())
+	}
+	if !strings.Contains(res.stdout, "250°F -> 225°F (confirmed)") {
+		t.Errorf("unexpected output: %s", res.stdout)
+	}
+	// On a Celsius device a bare number is Celsius and an f suffix converts.
+	res = run(t, tempConfig(t), "--host", dev.Host(), "--units", "c", "setpoint", "set", "230f")
+	if res.code != ExitOK || dev.Setpoint() != 110 {
+		t.Errorf("230f on a Celsius device: exit %d, setpoint %v, want 110: %s", res.code, dev.Setpoint(), res.stderr)
+	}
+}
+
+func TestSetpointGuards(t *testing.T) {
+	dev := smobottest.New(t)
+	posted := func() bool { return slices.Contains(dev.Requests(), "POST /ajax/setgrillset") }
+
+	res := run(t, tempConfig(t), "--host", dev.Host(), "setpoint", "set", "2250")
+	if res.code != ExitUsage || posted() {
+		t.Errorf("out-of-range setpoint: exit %d, posted %v; want exit %d and no write", res.code, posted(), ExitUsage)
+	}
+	res = run(t, tempConfig(t), "--host", dev.Host(), "setpoint", "set", "hot")
+	if res.code != ExitUsage || posted() {
+		t.Errorf("non-numeric setpoint: exit %d, posted %v; want exit %d and no write", res.code, posted(), ExitUsage)
+	}
+	res = run(t, tempConfig(t), "--host", dev.Host(), "setpoint", "set", "--dry-run", "300")
+	if res.code != ExitOK || posted() || !strings.Contains(res.stdout, "would set") {
+		t.Errorf("dry run: exit %d, posted %v, output %q", res.code, posted(), res.stdout)
+	}
+	if dev.Setpoint() != 250 {
+		t.Errorf("device setpoint changed to %v", dev.Setpoint())
+	}
+}
+
+// The device says OK and then rounds the value; that must not pass as success.
+func TestSetpointCoerced(t *testing.T) {
+	dev := smobottest.New(t)
+	res := run(t, tempConfig(t), "--host", dev.Host(), "setpoint", "set", "303")
+	if res.code != ExitRejected {
+		t.Fatalf("exit %d, want %d: %s", res.code, ExitRejected, res.stderr)
+	}
+	if !strings.Contains(res.stderr, "device reports 300°F") {
+		t.Errorf("stderr should say what the device reports:\n%s", res.stderr)
+	}
+}
+
+func TestSetpointInactive(t *testing.T) {
+	dev := smobottest.New(t)
+	dev.Replace(smobottest.InactivePayload())
+	res := run(t, tempConfig(t), "--host", dev.Host(), "-o", "json", "setpoint", "set", "250")
+	if res.code != ExitRejected || slices.Contains(dev.Requests(), "POST /ajax/setgrillset") {
+		t.Fatalf("exit %d, requests %v; want exit %d and no write", res.code, dev.Requests(), ExitRejected)
+	}
+	errObj, _ := decode(t, res.stderr)["error"].(map[string]any)
+	if errObj["code"] != "inactive" {
+		t.Errorf("error code = %v, want inactive", errObj["code"])
+	}
+	// --force sends it; the device ignores it, which read-back catches.
+	res = run(t, tempConfig(t), "--host", dev.Host(), "setpoint", "set", "--force", "250")
+	if res.code != ExitRejected || !slices.Contains(dev.Requests(), "POST /ajax/setgrillset") {
+		t.Errorf("forced: exit %d, requests %v", res.code, dev.Requests())
+	}
+}
+
+func TestConfigDevices(t *testing.T) {
+	dev := smobottest.New(t)
+	cfg := tempConfig(t)
+
+	if res := run(t, cfg, "config", "add", "patio", dev.Host()); res.code != ExitOK {
+		t.Fatalf("config add: exit %d: %s", res.code, res.stderr)
+	}
+	if res := run(t, cfg, "config", "add", "garage", "192.0.2.10"); res.code != ExitOK {
+		t.Fatalf("config add: exit %d: %s", res.code, res.stderr)
+	}
+	// The first device saved is the default.
+	if res := run(t, cfg, "setpoint", "get"); res.code != ExitOK || strings.TrimSpace(res.stdout) != "250°F" {
+		t.Errorf("setpoint get via default device: exit %d, %q, %s", res.code, res.stdout, res.stderr)
+	}
+	if res := run(t, cfg, "--device", "patio", "status"); res.code != ExitOK {
+		t.Errorf("status --device patio: exit %d: %s", res.code, res.stderr)
+	}
+	if res := run(t, cfg, "--device", "nope", "status"); res.code != ExitNoDevice {
+		t.Errorf("status --device nope: exit %d, want %d", res.code, ExitNoDevice)
+	}
+
+	res := run(t, cfg, "-o", "json", "config", "use", "garage")
+	if res.code != ExitOK || decode(t, res.stdout)["default"] != "garage" {
+		t.Errorf("config use: exit %d, %s %s", res.code, res.stdout, res.stderr)
+	}
+	res = run(t, cfg, "config", "list")
+	if !strings.Contains(res.stdout, "garage  192.0.2.10") || !strings.Contains(res.stdout, "*") {
+		t.Errorf("config list:\n%s", res.stdout)
+	}
+	// Removing the default leaves one device, which is then used implicitly.
+	if res := run(t, cfg, "config", "remove", "garage"); res.code != ExitOK {
+		t.Fatalf("config remove: exit %d: %s", res.code, res.stderr)
+	}
+	if res := run(t, cfg, "status"); res.code != ExitOK {
+		t.Errorf("status with one remaining device: exit %d: %s", res.code, res.stderr)
+	}
+	if res := run(t, cfg, "config", "units", "c"); res.code != ExitOK {
+		t.Fatalf("config units: exit %d: %s", res.code, res.stderr)
+	}
+	if res := run(t, cfg, "setpoint", "get"); strings.TrimSpace(res.stdout) != "250°C" {
+		t.Errorf("setpoint get after units c = %q", res.stdout)
+	}
+	// A unit recorded on the device wins over the config-wide one.
+	if res := run(t, cfg, "--units", "f", "config", "add", "patio", dev.Host()); res.code != ExitOK {
+		t.Fatalf("config add with units: exit %d: %s", res.code, res.stderr)
+	}
+	if res := run(t, cfg, "setpoint", "get"); strings.TrimSpace(res.stdout) != "250°F" {
+		t.Errorf("setpoint get with a per-device unit = %q", res.stdout)
+	}
+}
+
+func TestWatchNDJSON(t *testing.T) {
+	dev := smobottest.New(t)
+	res := run(t, tempConfig(t), "--host", dev.Host(), "-o", "json", "watch", "--interval", "1s", "--count", "2")
+	if res.code != ExitOK {
+		t.Fatalf("exit %d: %s", res.code, res.stderr)
+	}
+	lines := strings.Split(strings.TrimSpace(res.stdout), "\n")
+	if len(lines) != 2 {
+		t.Fatalf("got %d lines, want 2:\n%s", len(lines), res.stdout)
+	}
+	for _, line := range lines {
+		if decode(t, line)["grill_temp"] != 229.0 {
+			t.Errorf("unexpected reading: %s", line)
+		}
+	}
+}
+
+func TestWatchGivesUp(t *testing.T) {
+	dev := smobottest.New(t)
+	host := dev.Host()
+	dev.Close()
+	res := run(t, tempConfig(t), "--host", host, "--timeout", "1s", "watch", "--interval", "1s", "--max-failures", "2")
+	if res.code != ExitUnreachable {
+		t.Errorf("exit %d, want %d: %s", res.code, ExitUnreachable, res.stderr)
+	}
+}
+
+func TestRaw(t *testing.T) {
+	dev := smobottest.New(t)
+	res := run(t, tempConfig(t), "--host", dev.Host(), "raw")
+	if res.code != ExitOK || decode(t, res.stdout)["grl"] != 229.0 {
+		t.Errorf("raw: exit %d, %s %s", res.code, res.stdout, res.stderr)
+	}
+	res = run(t, tempConfig(t), "--host", dev.Host(), "raw", "nothing-here")
+	if res.code != ExitRejected {
+		t.Errorf("raw on an unknown path: exit %d, want %d", res.code, ExitRejected)
+	}
+}
+
+func TestProbeAll(t *testing.T) {
+	dev := smobottest.New(t)
+	gone := smobottest.New(t)
+	goneHost := gone.Host()
+	gone.Close()
+
+	found := probeAll(context.Background(), []string{goneHost, dev.Host()}, time.Second, time.Second, fahrenheit)
+	if len(found) != 1 || found[0].Host != dev.Host() {
+		t.Fatalf("probeAll found %+v, want only %s", found, dev.Host())
+	}
+}
+
+func TestScanPrefixes(t *testing.T) {
+	got, err := scanPrefixes([]string{"192.168.7.33/24"})
+	if err != nil || len(got) != 1 || got[0] != netip.MustParsePrefix("192.168.7.0/24") {
+		t.Errorf("scanPrefixes = %v, %v", got, err)
+	}
+	if hosts := prefixHosts(got[0]); len(hosts) != 254 || hosts[0] != "192.168.7.1" || hosts[253] != "192.168.7.254" {
+		t.Errorf("prefixHosts gave %d hosts (%s..%s)", len(hosts), hosts[0], hosts[len(hosts)-1])
+	}
+	if hosts := prefixHosts(netip.MustParsePrefix("10.0.0.5/32")); len(hosts) != 1 {
+		t.Errorf("a /32 should scan its one address, got %v", hosts)
+	}
+	for _, bad := range []string{"10.0.0.0/8", "not-a-cidr", "fe80::/64"} {
+		if _, err := scanPrefixes([]string{bad}); err == nil {
+			t.Errorf("scanPrefixes(%q) succeeded, want an error", bad)
+		}
+	}
+}
+
+func TestParseTemp(t *testing.T) {
+	for in, want := range map[string]int{"225": 225, "225f": 225, "225F": 225, "107c": 225, "107 °C": 225, "120.5c": 249} {
+		got, err := parseTemp(in, fahrenheit)
+		if err != nil || got != want {
+			t.Errorf("parseTemp(%q, f) = %d, %v; want %d", in, got, err, want)
+		}
+	}
+	for in, want := range map[string]int{"107": 107, "107c": 107, "225f": 107} {
+		got, err := parseTemp(in, celsius)
+		if err != nil || got != want {
+			t.Errorf("parseTemp(%q, c) = %d, %v; want %d", in, got, err, want)
+		}
+	}
+}
+
+func TestSkillShow(t *testing.T) {
+	res := run(t, tempConfig(t), "skill", "show")
+	if res.code != ExitOK || !strings.Contains(res.stdout, "smobotctl") {
+		t.Errorf("skill show: exit %d, %q", res.code, res.stdout)
+	}
+	dir := t.TempDir()
+	res = run(t, tempConfig(t), "skill", "install", "--dir", dir)
+	if _, err := os.Stat(filepath.Join(dir, "smobotctl", "SKILL.md")); res.code != ExitOK || err != nil {
+		t.Errorf("skill install: exit %d, %v", res.code, err)
+	}
+}
+
+func TestUnknownCommand(t *testing.T) {
+	for _, args := range [][]string{{"bogus"}, {"setpoint", "bogus"}, {"config", "bogus"}} {
+		if res := run(t, tempConfig(t), args...); res.code != ExitUsage || !strings.Contains(res.stderr, "unknown command") {
+			t.Errorf("%v: exit %d, stderr %q; want a usage error", args, res.code, res.stderr)
+		}
+	}
+	if res := run(t, tempConfig(t)); res.code != ExitOK || !strings.Contains(res.stdout, "COMMANDS:") {
+		t.Errorf("bare invocation: exit %d, want help", res.code)
+	}
+	if res := run(t, tempConfig(t), "setpoint"); res.code != ExitOK || !strings.Contains(res.stdout, "get") {
+		t.Errorf("bare group: exit %d, %q", res.code, res.stdout)
+	}
+}

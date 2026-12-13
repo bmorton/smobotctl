@@ -1,0 +1,49 @@
+# smobotctl
+
+> smobotctl is a command-line tool for monitoring and controlling a Smobot
+> kamado/BBQ damper controller over the local network. It needs only the
+> device's IP address: no cloud account and no authentication. Every command
+> takes `-o json` for stable machine-readable output and uses documented exit
+> codes.
+
+Quick start for agents:
+
+- Run `smobotctl skill show` to print the full usage guide the installed
+  binary ships with; it always matches that version.
+- Always pass `-o json`. Results are on stdout; errors are on stderr as
+  `{"error":{"code","message","hint"}}`.
+- Exit codes: 0 ok, 1 error, 2 usage, 3 device unreachable, 4 no device
+  selected, 5 the device refused or did not apply a change.
+- Select the device with `--host <ip>` or `SMOBOT_HOST`; find it with
+  `smobotctl -o json discover`.
+- The device is slow (a request can take ~17s): keep the default 30s timeout,
+  never run requests against one device in parallel, poll no faster than 10s.
+- Temperatures are in the unit set on the device itself, which cannot be
+  detected. The `units` field states what smobotctl assumed.
+- `null` readings mean "not reported", never zero.
+
+Core commands:
+
+- `smobotctl -o json status`: one reading (state, grill, setpoint, two food
+  probes, damper, lid).
+- `smobotctl -o json watch --interval 30s`: NDJSON stream of readings.
+- `smobotctl -o json setpoint set 225`: change the grill target; only works
+  while a cook is active, and is verified by reading it back.
+- `smobotctl -o json discover [--save] [--subnet CIDR]`: find devices.
+- `smobotctl config add|list|use|remove|units`: saved devices.
+
+## Docs
+
+- [Agent skill](skills/smobotctl/SKILL.md): the complete guide, with output
+  schemas, the setpoint rules and an error table. Install it for Claude Code
+  with `smobotctl skill install`.
+- [Command reference](docs/reference.md): every command and flag, generated
+  from the CLI.
+- [Smobot API notes](docs/smobot-api.md): what is known about the device's
+  local HTTP API and the mySMOBOT cloud API, and how sure we are.
+
+## Optional
+
+- [README](README.md): installation and a human-oriented tour.
+- [Roadmap](docs/PLAN.md): development phases, including what a cloud login
+  would add.

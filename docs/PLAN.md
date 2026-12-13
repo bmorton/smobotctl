@@ -1,0 +1,113 @@
+# smobotctl roadmap
+
+The goal: a solid CLI for the Smobot that a person can use at the grill and an
+AI agent can drive unattended, working from the local network wherever
+possible.
+
+Status: phases 0 and 1 are built. Phase 2 is next and needs a real device.
+
+## Phase 0: project scaffold (done)
+
+Modeled on `bmorton/temporal-operator`, minus everything Kubernetes.
+
+- Go module, [urfave/cli v3](https://cli.urfave.org/), MIT license.
+- `Makefile` (`build`, `test`, `lint`, `docs`), golangci-lint pinned as its own
+  module under `hack/tools/`.
+- CI: lint, test (`-race`), build + stale-docs check + GoReleaser snapshot,
+  govulncheck. Plus DCO, PR title, advisory commitlint, zizmor.
+- Releases: release-please opens the release PR; merging it runs GoReleaser
+  (linux/darwin/windows, amd64/arm64), SBOMs, keyless cosign signature on the
+  checksums, SLSA provenance.
+- Dependabot with auto-merge for non-major bumps.
+- `hack/github-settings.sh`: merge methods, the `main` ruleset and required
+  checks, kept in the repo instead of the GitHub UI.
+
+Not carried over: container images, Helm chart, e2e/nightly, docs site,
+change-detection to skip suites (the whole CI run is a couple of minutes).
+
+## Phase 1: local core (done)
+
+- `status`, `watch` (text or NDJSON), `setpoint get|set` (unit suffixes,
+  dry-run, refuses while inactive, verifies by reading back), `discover`
+  (subnet scan, `--save`), `config` (named devices, default, units), `raw`.
+- A client that follows the device's quirks: serialized requests, no
+  keep-alive, 30s timeout, one retry on reads, form-encoded setpoint.
+- `-o json` everywhere, `null` for unreported readings, documented exit codes,
+  JSON errors on stderr.
+- Agent docs: `skills/smobotctl/SKILL.md` and `llms.txt`, embedded in the
+  binary (`smobotctl skill show`, `smobotctl skill install`).
+- Tests against a fake device that behaves like the real one.
+
+## Phase 2: prove it on hardware, ship 0.1.0
+
+Everything in [smobot-api.md](./smobot-api.md) is second-hand. Before a
+release:
+
+1. Run `status`, `watch` and `discover` against a real Smobot, inactive and
+   mid-cook; save the raw payloads as test fixtures.
+2. Try `setpoint set` mid-cook: a normal value, a non-multiple of 5, an
+   out-of-range value. Confirm the read-back logic and timing.
+3. Measure response latency; tune the default watch interval and verify
+   timings.
+4. Pull the device's web UI (`curl http://<ip>/` and its scripts) and read it
+   for `/ajax/*` endpoints nobody has documented. This decides how much of
+   phase 3 can be native.
+5. Settle the open fields: `time`, `sot`, `flg`, `ld` while inactive, and
+   whether the 100-800 range holds on a Celsius unit.
+6. Merge the first release PR; check the binaries, signature and provenance.
+
+## Phase 3: cook automation for agents
+
+What makes this more than a status reader. All local, no cloud.
+
+- `wait`: block until a condition holds, with a deadline and distinct exit
+  codes. `--food1 203`, `--grill-within 10` (of setpoint), `--grill-below 180`
+  (fire dying), `--lid-open`, `--for 5m` (held that long). The agent pattern is
+  "tell me when the brisket hits 203".
+- `log`: record readings to a JSONL or SQLite file for the length of a cook;
+  `history` and `summary` read it back: min/max, time in range, rate of rise,
+  and a rough ETA for a food probe to reach a target.
+- Alerts the device does not do locally: food probe targets, pit out of
+  range, lid left open, device unreachable. Delivered by `--exec` hook first;
+  ntfy/webhook if that proves too bare.
+- `simulate`: serve the fake device on a port, with a scripted cook, so agents
+  and people can try commands and build automations without lighting a fire.
+- Anything phase 2 turns up in the device UI (Wi-Fi info, firmware version).
+
+## Phase 4: reach
+
+- Go public: flip visibility, enable secret scanning and CodeQL (the settings
+  script already tries), drop `private-repository` from the SLSA job.
+- Homebrew tap, shell completion and man pages in the release archives.
+- `smobotctl mcp`: the same operations as MCP tools, for agents that cannot
+  run a shell.
+- `smobotctl serve`: Prometheus metrics and/or MQTT, for Grafana and Home
+  Assistant users who want one poller rather than several fighting over a
+  device that handles one request at a time.
+
+## Phase 5: cloud (only if needed)
+
+The mySMOBOT API is known well enough to build against: token login, device
+list, current status, setpoint, alarms, cook graph.
+
+What it would add over local:
+
+- Control and monitoring away from home without a VPN.
+- The vendor's food and grill alarms with phone push.
+- The vendor's cook graph and archive.
+
+What it costs:
+
+- Storing account credentials or tokens (keychain work on three platforms).
+- A dependency on an undocumented service from a small vendor; the vendor's
+  own example response leaks the account's password hash, which says something
+  about how carefully it is kept.
+- A second code path where units, field names and "online" semantics differ
+  from local.
+
+Recommendation: do not build it yet. Phase 3 replaces the alarms and the graph
+with local equivalents that work offline, and Tailscale-style access covers
+remote use. Revisit if phase 2 shows the local setpoint write is unreliable, or
+if away-from-home control without a VPN becomes a real need. If built, it goes
+behind `smobotctl cloud login` and a `--via cloud` switch, off by default, with
+the local path untouched.

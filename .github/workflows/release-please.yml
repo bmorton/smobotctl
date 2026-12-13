@@ -1,0 +1,43 @@
+name: Release Please
+
+on:
+  push:
+    branches: ["main"]
+
+permissions: {}
+
+# NOTE: This workflow also requires the repository setting
+# "Allow GitHub Actions to create and approve pull requests"
+# (Settings > Actions > General > Workflow permissions) to be enabled.
+# Without it, release-please fails with:
+#   "GitHub Actions is not permitted to create or approve pull requests."
+jobs:
+  release-please:
+    name: Release Please
+    runs-on: namespace-profile-smobotctl
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  # When release-please creates a release (and its tag), build and publish it in
+  # this same workflow run. The tag push itself cannot trigger release.yml
+  # because it is made with the default GITHUB_TOKEN.
+  release:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    permissions:
+      contents: write
+      id-token: write
+      actions: read
+    uses: $/.github/workflows/release.yml
+    with:
+      tag: ${{ needs.release-please.outputs.tag_name }}

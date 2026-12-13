@@ -1,0 +1,152 @@
+---
+name: smobotctl
+description: Monitor and control a Smobot kamado/BBQ damper controller from the command line with smobotctl. Use when asked to check grill, pit or food probe temperatures, watch a cook, change the grill setpoint, or find a Smobot on the network.
+---
+
+# smobotctl
+
+`smobotctl` talks to a Smobot grill controller over the local network. No cloud
+account, no authentication: you need the device's IP address and to be on the
+same network.
+
+## Rules that matter
+
+1. **Always pass `-o json`.** The JSON is the stable contract; text output is
+   for humans and may change. Results go to stdout, errors to stderr as
+   `{"error":{"code","message","hint"}}`.
+2. **Check the exit code.** `0` ok, `1` other error, `2` bad usage,
+   `3` device unreachable, `4` no device selected or bad config,
+   `5` the device refused or did not apply a change.
+3. **The device is slow.** One request can take up to ~17 seconds. The default
+   `--timeout` is 30s. Do not lower it, do not run commands against the same
+   device in parallel, and do not poll faster than every 10 seconds.
+4. **`null` means not reported**, not zero: an unplugged food probe, the damper
+   while inactive. Never treat `null` as a temperature.
+5. **Units are an assumption.** The device reports bare numbers in whatever
+   unit was chosen on its own controls. smobotctl cannot detect it; the `units`
+   field in every result (`"f"` or `"c"`) is what smobotctl was told
+   (`--units`, or the saved device's setting; default `f`). If readings look
+   wrong by that margin (a grill at 110 when smoking), ask the user which unit
+   their Smobot shows.
+6. **Changing the setpoint changes a live fire.** Only do it when the user
+   asked for that temperature. Use `--dry-run` if you want to show them first.
+
+## Selecting the device
+
+In order of precedence: `--host <ip>` (or `SMOBOT_HOST`), `--device <name>`
+(or `SMOBOT_DEVICE`) for a saved device, then the default saved device.
+
+```sh
+smobotctl -o json discover                 # scan the local /24s for Smobots
+smobotctl -o json discover --save          # ...and save what is found
+smobotctl -o json discover --subnet 10.0.30.0/24   # device on another VLAN
+smobotctl config add patio 192.168.1.50    # save by hand
+smobotctl -o json config list
+```
+
+Exit `4` with code `no_device` means nothing is selected: run `discover` or ask
+the user for the IP. An empty `devices` list from `discover` is exit `0`; try
+`--subnet` for other networks before giving up.
+
+## Reading
+
+```sh
+smobotctl -o json status
+```
+
+```json
+{
+  "host": "192.168.1.50",
+  "timestamp": "2026-07-04T18:30:00Z",
+  "units": "f",
+  "state": "active",
+  "grill_temp": 229,
+  "setpoint": 250,
+  "food1_temp": 203,
+  "food2_temp": null,
+  "control_error": 21,
+  "damper_percent": 52,
+  "lid_open": false,
+  "cook_time": "01:23:45",
+  "cook_time_seconds": 5025,
+  "pid": {"p": 12, "i": 34, "d": 0, "kp": 80, "ki": 60, "kd": 100},
+  "raw": {"...": "the device's untouched payload"}
+}
+```
+
+- `state`: `active` (controlling the damper towards `setpoint`) or `inactive`
+  (powered on, no cook running). While inactive, `setpoint` is only a stored
+  value and `lid_open`, `damper_percent`, `control_error` are `null`.
+- `control_error` is `setpoint - grill_temp` as the controller sees it. It is
+  not a fault code.
+- `damper_percent`: 0 closed, 100 fully open.
+- `cook_time` has read `00:00:00` on every device observed so far; do not rely
+  on it for elapsed time. Track time yourself from `timestamp`.
+
+## Watching
+
+```sh
+smobotctl -o json watch --interval 30s             # NDJSON, one status per line
+smobotctl -o json watch --interval 30s --count 10  # stop after 10 readings
+```
+
+Each stdout line is one compact status object. A failed poll writes an error
+object to stderr and polling continues; after `--max-failures` (default 5)
+consecutive failures it exits `3`. To wait for a condition, read lines until it
+holds, for example food probe 1 reaching 203:
+
+```sh
+smobotctl -o json watch --interval 30s |
+  jq --unbuffered -e 'select(.food1_temp != null and .food1_temp >= 203)' | head -n1
+```
+
+## Changing the setpoint
+
+```sh
+smobotctl -o json setpoint get
+smobotctl -o json setpoint set 225          # in the device's unit
+smobotctl -o json setpoint set 107c         # converted if the device is in °F
+smobotctl -o json setpoint set 250 --dry-run
+```
+
+```json
+{"host": "192.168.1.50", "units": "f", "requested": 225, "previous": 250,
+ "setpoint": 225, "sent": true, "verified": true, "dry_run": false}
+```
+
+What to know:
+
+- It only works while `state` is `active`. Otherwise it exits `5` with code
+  `inactive` and sends nothing. A cook cannot be started or stopped remotely:
+  the user has to do that on the Smobot itself.
+- The device says "OK" to everything, so smobotctl reads the setpoint back.
+  `verified: true` is the only proof it took. Exit `5` with code `not_applied`
+  means the device now reports something else (the message says what).
+- Use multiples of 5 within 100-800°F (38-427°C); the device rounds or clamps
+  anything else, which shows up as `not_applied`.
+- A bare number is in the device's unit. Add `f` or `c` when the user gave you
+  a unit, so a mismatch is converted rather than sent raw.
+
+## What it cannot do
+
+Not available on the device's local API, so not in smobotctl: starting or
+stopping a cook, food probe alarms, ramp/timer programs, PID tuning, Wi-Fi
+setup, cook history. Tell the user rather than improvising with `raw`.
+
+`smobotctl raw [path]` sends a request to `/ajax/<path>` and prints the body
+untouched (default path `smobot`). Use it to show the user the device's raw
+payload when a reading looks wrong; do not use it to probe for write endpoints.
+
+## Errors
+
+| exit | code          | meaning                                   | what to do |
+|------|---------------|-------------------------------------------|------------|
+| 2    | `usage`       | bad flag, argument or temperature         | fix the command; `smobotctl <cmd> --help` |
+| 3    | `unreachable` | no answer within `--timeout`              | retry once; then `discover` (the IP may have changed) or ask if it is powered on |
+| 4    | `no_device`   | no host given and none saved              | `discover --save`, or ask for the IP |
+| 4    | `config`      | config file unreadable                    | show the user the message |
+| 5    | `inactive`    | setpoint refused: no cook running         | tell the user to start the cook on the device |
+| 5    | `not_applied` | device did not take the requested value   | report what it reports; retry with a multiple of 5 in range |
+| 5    | `rejected`    | device returned an HTTP error             | show the user the message |
+
+`smobotctl --help` and `smobotctl <command> --help` describe every flag.
