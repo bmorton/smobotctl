@@ -10,6 +10,9 @@ Quick start for agents:
 
 - Run `smobotctl skill show` to print the full usage guide the installed
   binary ships with; it always matches that version.
+- Run `smobotctl skill show bbq-cooking` for cooking guidance: pit and
+  internal temperatures, timing and fire setup. `smobotctl skill list` shows
+  its reference files; print one with `--file`.
 - Always pass `-o json`. Results are on stdout; errors are on stderr as
   `{"error":{"code","message","hint"}}`.
 - Exit codes: 0 ok, 1 error, 2 usage, 3 device unreachable, 4 no device
@@ -37,6 +40,9 @@ Core commands:
 - [Agent skill](skills/smobotctl/SKILL.md): the complete guide, with output
   schemas, the setpoint rules and an error table. Install it for Claude Code
   with `smobotctl skill install`.
+- [BBQ cooking skill](skills/bbq-cooking/SKILL.md): planning and supervising
+  a cook. Safe and target temperatures for beef, pork, poultry, lamb, game
+  and seafood; techniques; a Big Green Egg guide; notes for other grills.
 - [Command reference](docs/reference.md): every command and flag, generated
   from the CLI.
 - [Smobot API notes](docs/smobot-api.md): what is known about the device's

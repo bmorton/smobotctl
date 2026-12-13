@@ -66,7 +66,7 @@ The Smobot's own menu shows its IP address once it has joined your Wi-Fi.
 | `smobotctl discover [--save] [--subnet CIDR]` | find Smobots on the network |
 | `smobotctl config add\|list\|use\|remove\|units` | saved devices |
 | `smobotctl raw [path]` | the device's untouched response |
-| `smobotctl skill show\|install` | the usage guide for AI agents |
+| `smobotctl skill list\|show\|install` | the guides for AI agents |
 
 Global flags: `--host`/`-H`, `--device`/`-d`, `--output`/`-o text|json`,
 `--units`/`-u f|c`, `--timeout`, `--config`. Full detail in the
@@ -116,16 +116,24 @@ smobotctl -o json watch -i 30s | jq --unbuffered -c '{t: .timestamp, grill: .gri
 
 Readings the device is not reporting (an unplugged probe) are `null`.
 
-For AI agents there is a skill that covers the output schema, the setpoint
-rules and what to do for each error:
+For AI agents, two skills ship inside the binary:
+
+- [`smobotctl`](skills/smobotctl/SKILL.md): driving this CLI. The output
+  schema, the setpoint rules, what to do for each error.
+- [`bbq-cooking`](skills/bbq-cooking/SKILL.md): the cooking itself. Pit and
+  internal temperatures, timing, wrapping and resting for beef, pork, poultry,
+  lamb, game and seafood; fire setup and lighting, with a full guide for the
+  Big Green Egg and other kamados. It works without a Smobot too.
 
 ```sh
-smobotctl skill install     # into ~/.claude/skills for Claude Code
-smobotctl skill show        # print it, for any other agent
+smobotctl skill install                  # both, into ~/.claude/skills for Claude Code
+smobotctl skill list                     # what is included
+smobotctl skill show bbq-cooking         # print one, for any other agent
+smobotctl skill show bbq-cooking --file references/pork.md
 ```
 
-It is the same file as [`skills/smobotctl/SKILL.md`](skills/smobotctl/SKILL.md);
-[`llms.txt`](llms.txt) is the short index.
+[`llms.txt`](llms.txt) is the short index. Cook on something other than a
+kamado? [Grill guides are wanted](CONTRIBUTING.md#adding-a-grill-guide).
 
 ## Configuration
 
