@@ -3,6 +3,11 @@
 Thanks for your interest in contributing! This document explains how to get set
 up, the conventions we follow, and how to submit changes.
 
+## Code of Conduct
+
+This project adheres to the [Contributor Covenant](./CODE_OF_CONDUCT.md). By
+participating, you are expected to uphold this code.
+
 ## Quickstart
 
 ### Prerequisites

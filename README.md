@@ -174,4 +174,12 @@ See [CONTRIBUTING.md](CONTRIBUTING.md); AI coding agents, [AGENTS.md](AGENTS.md)
 
 ## License
 
-[MIT](LICENSE). Not affiliated with Smobot.
+[MIT](LICENSE).
+
+smobotctl is an independent project. It is not affiliated with, endorsed by or
+supported by Smobot or Big Green Egg; those names belong to their owners. The
+device API it uses is undocumented and may change with a firmware update.
+
+The cooking guidance in the `bbq-cooking` skill is general information, not
+professional food-safety advice. Its safe minimum temperatures follow USDA
+FSIS; check a thermometer, and your local guidance, rather than a table.
