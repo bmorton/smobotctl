@@ -221,17 +221,29 @@ Shows a list of commands or help for one command
 
 ## skill
 
-print or install the usage guide for AI agents
+print or install the guides for AI agents
 
 **--help, -h**: show help (default: false)
+
+### list
+
+list the skills in this binary and their files
+
+**--help, -h**: show help (default: false)
+
+#### help, h
+
+Shows a list of commands or help for one command
 
 ### show
 
-print the agent skill (SKILL.md)
+print a skill's SKILL.md, or one of its reference files
+
+**--file**="": print this file from the skill instead of SKILL.md
 
 **--help, -h**: show help (default: false)
 
-**--llms**: print the shorter llms.txt overview instead (default: false)
+**--llms**: print the llms.txt overview instead (default: false)
 
 #### help, h
 
@@ -239,7 +251,7 @@ Shows a list of commands or help for one command
 
 ### install
 
-write the skill to a skills directory
+write skills to a skills directory
 
 **--dir**="": skills directory to install into
 

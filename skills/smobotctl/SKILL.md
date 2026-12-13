@@ -9,6 +9,10 @@ description: Monitor and control a Smobot kamado/BBQ damper controller from the 
 account, no authentication: you need the device's IP address and to be on the
 same network.
 
+For what the numbers should be (pit and internal temperatures, timing, when a
+cut is done, how to set up the fire), use the `bbq-cooking` skill:
+`smobotctl skill show bbq-cooking`.
+
 ## Rules that matter
 
 1. **Always pass `-o json`.** The JSON is the stable contract; text output is

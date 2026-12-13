@@ -37,6 +37,8 @@ change-detection to skip suites (the whole CI run is a couple of minutes).
 - Agent docs: `skills/smobotctl/SKILL.md` and `llms.txt`, embedded in the
   binary (`smobotctl skill show`, `smobotctl skill install`).
 - Tests against a fake device that behaves like the real one.
+- A second skill, `bbq-cooking`: temperatures, timing and technique for all
+  the usual meats, and a Big Green Egg guide. Other grills by contribution.
 
 ## Phase 2: prove it on hardware, ship 0.1.0
 

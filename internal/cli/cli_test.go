@@ -4,14 +4,18 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"io/fs"
 	"net/netip"
 	"os"
+	"path"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/bmorton/smobotctl"
 	"github.com/bmorton/smobotctl/internal/smobottest"
 )
 
@@ -360,15 +364,69 @@ func TestParseTemp(t *testing.T) {
 	}
 }
 
-func TestSkillShow(t *testing.T) {
-	res := run(t, tempConfig(t), "skill", "show")
-	if res.code != ExitOK || !strings.Contains(res.stdout, "smobotctl") {
-		t.Errorf("skill show: exit %d, %q", res.code, res.stdout)
+func TestSkills(t *testing.T) {
+	cfg := tempConfig(t)
+	res := run(t, cfg, "skill", "show")
+	if res.code != ExitOK || !strings.Contains(res.stdout, "name: smobotctl") {
+		t.Errorf("skill show: exit %d, %.80q", res.code, res.stdout)
 	}
+	res = run(t, cfg, "skill", "show", "bbq-cooking", "--file", "references/beef.md")
+	if res.code != ExitOK || !strings.Contains(res.stdout, "Brisket") {
+		t.Errorf("skill show --file: exit %d, %.80q", res.code, res.stdout)
+	}
+	if res := run(t, cfg, "skill", "show", "nope"); res.code != ExitUsage {
+		t.Errorf("unknown skill: exit %d, want %d", res.code, ExitUsage)
+	}
+	if res := run(t, cfg, "skill", "show", "bbq-cooking", "--file", "../../go.mod"); res.code != ExitUsage {
+		t.Errorf("file outside the skill: exit %d, want %d", res.code, ExitUsage)
+	}
+
+	res = run(t, cfg, "-o", "json", "skill", "list")
+	if res.code != ExitOK ||
+		!strings.Contains(res.stdout, `"bbq-cooking"`) || !strings.Contains(res.stdout, `"smobotctl"`) {
+		t.Errorf("skill list: exit %d, %s", res.code, res.stdout)
+	}
+
 	dir := t.TempDir()
-	res = run(t, tempConfig(t), "skill", "install", "--dir", dir)
-	if _, err := os.Stat(filepath.Join(dir, "smobotctl", "SKILL.md")); res.code != ExitOK || err != nil {
-		t.Errorf("skill install: exit %d, %v", res.code, err)
+	if res := run(t, cfg, "skill", "install", "--dir", dir); res.code != ExitOK {
+		t.Fatalf("skill install: exit %d: %s", res.code, res.stderr)
+	}
+	want := []string{"smobotctl/SKILL.md", "bbq-cooking/SKILL.md", "bbq-cooking/references/grills/big-green-egg.md"}
+	for _, file := range want {
+		if _, err := os.Stat(filepath.Join(dir, file)); err != nil {
+			t.Errorf("skill install did not write %s: %v", file, err)
+		}
+	}
+}
+
+// Every relative link in a skill must point at a file that ships with it:
+// an agent that follows a dead link has nothing to fall back on.
+func TestSkillLinksResolve(t *testing.T) {
+	all, err := skills()
+	if err != nil {
+		t.Fatal(err)
+	}
+	link := regexp.MustCompile(`\]\(([^)#]+)(#[^)]*)?\)`)
+	for _, skill := range all {
+		if skill.Description == "" {
+			t.Errorf("skill %s has no description in its frontmatter", skill.Name)
+		}
+		for _, file := range skill.Files {
+			data, err := fs.ReadFile(smobotctl.Skills, path.Join("skills", skill.Name, file))
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, m := range link.FindAllStringSubmatch(string(data), -1) {
+				target := m[1]
+				if strings.Contains(target, "://") {
+					continue
+				}
+				resolved := path.Join(path.Dir(file), target)
+				if !slices.Contains(skill.Files, resolved) {
+					t.Errorf("%s/%s links to %q, which is not in the skill", skill.Name, file, target)
+				}
+			}
+		}
 	}
 }
 
