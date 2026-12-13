@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/bmorton/smobotctl/compare/v0.2.0...v0.3.0) (2026-12-13)
+
+
+### Features
+
+* add init and per-directory config for a cooking repository ([#17](https://github.com/bmorton/smobotctl/issues/17)) ([81462a1](https://github.com/bmorton/smobotctl/commit/81462a1c16107b9689d38abb1749f0cd3b3afdd5))
+
 ## [0.2.0](https://github.com/bmorton/smobotctl/compare/v0.1.0...v0.2.0) (2026-12-13)
 
 
