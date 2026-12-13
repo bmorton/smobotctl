@@ -66,6 +66,54 @@ signs:
 checksum:
   name_template: "checksums.txt"
 
+# Homebrew: each release writes Casks/smobotctl.rb to the shared tap,
+# bmorton/homebrew-tap, so `brew install bmorton/tap/smobotctl` works.
+# GoReleaser publishes prebuilt binaries as casks; its formula support is
+# deprecated.
+homebrew_casks:
+  - name: smobotctl
+    binaries:
+      - smobotctl
+    homepage: "https://smobotctl.bmorton.dev"
+    description: "Monitor and control a Smobot kamado/BBQ damper controller from the command line"
+    # Completions for bash, zsh, and fish, generated from the binary when it
+    # is installed: `smobotctl completion <shell>`.
+    generate_completions_from_executable:
+      executable: smobotctl
+      args:
+        - completion
+      base_name: smobotctl
+      shell_parameter_format: arg
+      shells:
+        - bash
+        - zsh
+        - fish
+    # The binaries are not signed or notarized with an Apple developer
+    # identity (their checksums are signed with cosign instead), and macOS
+    # refuses to run a quarantined download that is not. Homebrew has
+    # already checked the archive against the sha256 in the cask, so the
+    # quarantine flag is cleared on install.
+    hooks:
+      post:
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/smobotctl"]
+          end
+    # Without the tap token (a fork, or before the secret is set) the cask
+    # is still generated, but not pushed, and the release goes ahead.
+    skip_upload: '{{ if index .Env "HOMEBREW_TAP_TOKEN" }}false{{ else }}true{{ end }}'
+    commit_author:
+      name: smobotctl-release
+      email: brian@mmmhm.com
+    commit_msg_template: "smobotctl {{ .Tag }}"
+    repository:
+      owner: bmorton
+      name: homebrew-tap
+      branch: main
+      # A fine-grained token with Contents: write on the tap only; the
+      # workflow's own token cannot write to another repository.
+      token: '{{ index .Env "HOMEBREW_TAP_TOKEN" }}'
+
 changelog:
   use: github
   sort: asc

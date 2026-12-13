@@ -87,7 +87,12 @@ What makes this more than a status reader. All local, no cloud.
 - Go public (done): the repository is public, with secret scanning, CodeQL,
   private vulnerability reporting, and the website at smobotctl.bmorton.dev
   (all applied by `hack/github-settings.sh`).
-- Homebrew tap, shell completion, and man pages in the release archives.
+- Homebrew (wired up, not yet published): each release writes a cask to the
+  shared tap `bmorton/homebrew-tap`, with shell completions generated on
+  install. It needs the tap repository and the `HOMEBREW_TAP_TOKEN` secret;
+  without them the release skips it. Add `brew install` to the README, the
+  site, and `setup.md` once the first cask is there.
+- Shell completion and man pages in the release archives.
 - `smobotctl mcp` (done): the same operations as MCP tools over stdio, and
   the skills as tools and resources, for agents that cannot run a shell.
   Still open: a way to wait on a condition that fits MCP (a notification or
