@@ -3,7 +3,7 @@
 # live outside the repo: merge methods, the "main" ruleset (required PR,
 # linear history, squash only, required status checks), and the security
 # features (secret scanning, push protection, Dependabot alerts and security
-# updates, CodeQL default setup). It is idempotent: run it whenever a required
+# updates, CodeQL default setup) and GitHub Pages for the website. It is idempotent: run it whenever a required
 # check is renamed or a new gate is added, so the settings stay reviewable here
 # instead of drifting in the GitHub UI.
 #
@@ -90,6 +90,19 @@ if api PATCH "repos/$repo/code-scanning/default-setup" >/dev/null 2>&1; then
   api GET "repos/$repo/code-scanning/default-setup" --jq '{state,languages}'
 else
   echo "skipped: not available on this repository (private without Advanced Security?)"
+fi
+
+echo "== GitHub Pages (the website, built by site.yml)"
+# Pages on a private repository needs a paid plan; skipped with a note
+# until the repo is public. The custom domain also needs a DNS CNAME
+# record from it to bmorton.github.io.
+site_domain="smobotctl.bmorton.dev"
+body="$(jq -n --arg cname "$site_domain" '{build_type: "workflow", cname: $cname}')"
+if api POST "repos/$repo/pages" >/dev/null 2>&1 || api PUT "repos/$repo/pages" >/dev/null 2>&1; then
+  body="$(jq -n --arg url "https://$site_domain" '{homepage: $url}')"
+  api PATCH "repos/$repo" --jq '{homepage}'
+else
+  echo "skipped: not available on this repository (private?)"
 fi
 
 echo "== Ruleset: $ruleset_name"

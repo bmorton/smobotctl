@@ -22,6 +22,7 @@ make build   # compile to bin/smobotctl
 make test    # go test -race
 make lint    # golangci-lint
 make docs    # regenerate docs/reference.md
+make site    # build the website into site/public
 ```
 
 `make lint` builds the golangci-lint version pinned in
@@ -39,6 +40,11 @@ not cover.
 
 - `docs/reference.md` is generated: run `make docs` after changing commands or
   flags. CI fails if it is stale.
+- The website (`site/`, published at smobotctl.bmorton.dev) is written by
+  hand, apart from its command reference, which `make docs` generates too.
+  Update the page a change belongs on. `make site-serve` previews it; it
+  needs [Hugo extended](https://gohugo.io/installation/), at the version in
+  `.github/workflows/site.yml`.
 - `skills/smobotctl/SKILL.md` and `llms.txt` teach AI agents to use the CLI and
   are embedded in the binary. Update them by hand when commands, flags, JSON
   output, exit codes or error codes change.

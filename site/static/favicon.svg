@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="smobotctl">
+  <defs>
+    <linearGradient id="f" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#e8590c"/>
+      <stop offset="1" stop-color="#fcc419"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#f)" d="M16 2c1 5-5 8-5 15a5 5 0 0 0 2 4c-.6-3 1-5 3-7 0 3 3 4 3 7.500a3 3 0 0 1-.6 1.800A7 7 0 0 0 23 17c0-3-2-5-3-7-.5 1.500-1 2-2 2.500C19 8 18 4 16 2z"/>
+  <rect x="5" y="25" width="22" height="3" rx="1.500" fill="#e8590c"/>
+</svg>

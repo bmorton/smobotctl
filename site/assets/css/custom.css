@@ -1,0 +1,52 @@
+/* The site's own styles, beside the theme's. */
+
+/* The theme's accent, moved from blue to the colour of a coal. */
+:root {
+  --primary-hue: 20deg;
+  --primary-saturation: 92%;
+  --primary-lightness: 46%;
+}
+.dark {
+  --primary-hue: 24deg;
+  --primary-saturation: 95%;
+  --primary-lightness: 55%;
+}
+
+/* A terminal window. It is dark in both themes, as terminals are. */
+.smo-term { border-radius: 12px; overflow: hidden; background: #14110f; border: 1px solid rgba(128, 128, 128, 0.28); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.22); min-width: 0; }
+.smo-term-bar { display: flex; align-items: center; gap: 7px; padding: 10px 14px; background: #1f1a17; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+.smo-term-bar span { width: 11px; height: 11px; border-radius: 50%; background: #4a413b; }
+.smo-term-bar span:nth-child(1) { background: #e8590c; }
+.smo-term-bar span:nth-child(2) { background: #f59f00; }
+.smo-term-bar div { flex: 1; text-align: center; margin-right: 47px; font-size: 0.75rem; color: #9a8f87; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.smo-term pre { margin: 0; padding: 16px 18px 18px; overflow-x: auto; background: transparent; color: #e7dfd8; font-size: 0.8125rem; line-height: 1.6; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.smo-term pre code { background: none; border: 0; padding: 0; font: inherit; color: inherit; white-space: pre; }
+.smo-term .p { color: #ff922b; user-select: none; }
+.smo-term b { color: #fff; font-weight: 600; }
+.smo-term i { color: #8c8179; font-style: normal; }
+.smo-term em { color: #ffa94d; font-style: normal; }
+
+/* The home page's opening: the words on the left, a terminal on the
+   right, side by side on a wide screen and stacked on a narrow one. */
+.smo-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; align-items: center; margin: 1rem 0 3.5rem; }
+.smo-hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; align-items: center; margin-top: 1.75rem; }
+.smo-hero-actions a.smo-secondary { font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+.smo-install { margin-top: 1.5rem; display: inline-block; max-width: 100%; overflow-x: auto; padding: 0.55rem 0.9rem; border-radius: 10px; border: 1px solid rgba(128, 128, 128, 0.3); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8125rem; white-space: nowrap; }
+.smo-install::before { content: "$ "; color: hsl(var(--primary-hue) var(--primary-saturation) var(--primary-lightness)); }
+@media (min-width: 1024px) {
+  .smo-hero { grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); gap: 3rem; margin-top: 2.5rem; }
+}
+
+/* A section of the home page below the boxes. */
+.smo-section { margin-top: 4.5rem; }
+.smo-section h2 { font-size: 1.875rem; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 0.5rem; }
+.smo-section p.smo-lede { font-size: 1.125rem; opacity: 0.75; margin: 0 0 1.25rem; max-width: 44rem; }
+/* The home page lays its sections out as flex items, and the theme's row
+   of tabs is as wide as its names: without a limit here that row widens
+   the whole page on a phone, which then scrolls sideways. */
+.smo-tabs { min-width: 0; width: 100%; max-width: 100%; }
+.smo-tabs .smo-term { margin-top: 1.25rem; }
+@media (max-width: 640px) {
+  .smo-tabs .hextra-scrollbar > div { width: auto; flex-wrap: wrap; }
+}
+.smo-note { margin-top: 4rem; font-size: 0.875rem; opacity: 0.7; max-width: 48rem; }

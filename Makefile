@@ -43,8 +43,21 @@ lint-config: golangci-lint ## Verify golangci-lint linter configuration
 	"$(GOLANGCI_LINT)" config verify
 
 .PHONY: docs
-docs: ## Regenerate the command reference (docs/reference.md) from the CLI definition.
+docs: ## Regenerate the command reference (docs/reference.md and the website's copy) from the CLI definition.
 	go run ./cmd/smobotctl docs > docs/reference.md
+	hack/site-reference.sh docs/reference.md > site/content/docs/reference.md
+
+HUGO ?= hugo
+
+.PHONY: site
+site: ## Build the website into site/public (requires Hugo extended).
+	cp llms.txt site/static/llms.txt
+	cd site && "$(HUGO)" --minify
+
+.PHONY: site-serve
+site-serve: ## Serve the website locally with live reload (requires Hugo extended).
+	cp llms.txt site/static/llms.txt
+	cd site && "$(HUGO)" server
 
 ##@ Build
 

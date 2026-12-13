@@ -38,6 +38,18 @@ updates:
     cooldown:
       default-days: 7
 
+  # The website's theme, a Hugo module pinned in site/go.mod.
+  - package-ecosystem: "gomod"
+    directory: "/site"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "build"
+      include: "scope"
+    cooldown:
+      default-days: 7
+
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
