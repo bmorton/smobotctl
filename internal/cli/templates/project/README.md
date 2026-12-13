@@ -1,6 +1,6 @@
 # Cooking notes
 
-Grill settings, recipes and a record of cooks, set up by
+Grill settings, recipes, and a record of cooks, set up by
 [`smobotctl init`](https://smobotctl.bmorton.dev/docs/repository/) to be
 worked in with an AI agent.
 

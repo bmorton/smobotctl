@@ -14,7 +14,7 @@ of thickness.
 | Salmon on a cedar plank | 350-400°F (175-205°C) indirect | as above | 15-25 min | soak the plank 1 h; no flipping |
 | Hot-smoked salmon | 200-225°F (93-107°C) | 140-145°F (60-63°C) | 1-2 h | dry-brine (salt and sugar) 4-8 h, rinse, air-dry until tacky before smoking; alder or fruit wood |
 | Firm white fish: halibut, swordfish, mahi-mahi | 400-450°F (205-230°C) direct | 135-145°F (57-63°C) | 4-5 min a side per inch | swordfish and mahi hold together; halibut dries out fast |
-| Delicate white fish: cod, snapper, tilapia | 375-400°F (190-205°C) | 140-145°F (60-63°C), flaking | 8-12 min | use a fish basket, plank, foil or cast iron |
+| Delicate white fish: cod, snapper, tilapia | 375-400°F (190-205°C) | 140-145°F (60-63°C), flaking | 8-12 min | use a fish basket, plank, foil, or cast iron |
 | Tuna steak | 600°F+ (315°C+) direct | 115-125°F (46-52°C) centre, rare | 1-2 min a side | sushi-grade only; cooked through it is dry |
 | Whole fish, 1.5-2 lb (0.7-0.9 kg) | 375-425°F (190-220°C), two-zone | 135-145°F (57-63°C) at the backbone | 8-12 min a side | score the sides; stuff the cavity with lemon and herbs |
 | Trout, whole | 375-400°F (190-205°C) | 140-145°F (60-63°C) | 5-7 min a side | or hot-smoke at 225°F (107°C) for 1-1.5 h |

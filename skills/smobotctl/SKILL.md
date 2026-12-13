@@ -1,6 +1,6 @@
 ---
 name: smobotctl
-description: Monitor and control a Smobot kamado/BBQ damper controller from the command line with smobotctl. Use when asked to check grill, pit or food probe temperatures, watch a cook, change the grill setpoint, or find a Smobot on the network.
+description: Monitor and control a Smobot kamado/BBQ damper controller from the command line with smobotctl. Use when asked to check grill, pit, or food probe temperatures, watch a cook, change the grill setpoint, or find a Smobot on the network.
 ---
 
 # smobotctl
@@ -48,7 +48,7 @@ no faster than every 30 seconds.
 `smobotctl init [dir]` sets a directory up to be worked in with an agent:
 `smobotctl.yaml` (the device, so no command there needs `--host`),
 `AGENTS.md`, these skills under `.claude/skills/`, `.mcp.json`,
-`notes/preferences.md`, `recipes/` and `cooks/`. It never replaces a file
+`notes/preferences.md`, `recipes/`, and `cooks/`. It never replaces a file
 that exists (the skills excepted), so it is safe to run again after an
 upgrade. JSON result: `dir`, `config`, `created`, `skipped`, `skills`.
 
@@ -278,7 +278,7 @@ payload when a reading looks wrong; do not use it to probe for write endpoints.
 
 | exit | code          | meaning                                   | what to do |
 |------|---------------|-------------------------------------------|------------|
-| 2    | `usage`       | bad flag, argument or temperature         | fix the command; `smobotctl <cmd> --help` |
+| 2    | `usage`       | bad flag, argument, or temperature         | fix the command; `smobotctl <cmd> --help` |
 | 3    | `unreachable` | no answer within `--timeout`              | retry once; then `discover` (the IP may have changed) or ask if it is powered on |
 | 4    | `no_device`   | no host given and none saved              | `discover --save`, or ask for the IP |
 | 4    | `config`      | config file unreadable                    | show the user the message |

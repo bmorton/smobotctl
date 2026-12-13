@@ -36,7 +36,7 @@ With `-o json`, an error is an object on stderr:
 {"error": {"code": "unreachable", "message": "…", "hint": "…"}}
 ```
 
-Field names, exit codes and error codes are a contract: changing one is a
+Field names, exit codes, and error codes are a contract: changing one is a
 breaking change.
 
 ## Skills

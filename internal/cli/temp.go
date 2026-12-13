@@ -46,7 +46,7 @@ func formatTemp(v *int, u unit) string {
 	return strconv.Itoa(*v) + u.label()
 }
 
-// parseTemp reads a temperature argument such as "225", "225f" or "107c" and
+// parseTemp reads a temperature argument such as "225", "225f", or "107c" and
 // returns it in the device's unit. A bare number is already in that unit.
 func parseTemp(s string, device unit) (int, error) {
 	v := strings.ToLower(strings.TrimSpace(s))

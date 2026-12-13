@@ -48,7 +48,7 @@ Options: wait; wrap (below); or raise the pit to 275-300°F (135-150°C).
 
 ## Wrapping (the "Texas crutch")
 
-Wrap when the bark is dark, dry and does not rub off, usually at 160-175°F
+Wrap when the bark is dark, dry, and does not rub off, usually at 160-175°F
 (71-79°C) internal.
 
 - **Butcher paper** (unwaxed pink/peach): breathes, keeps the bark firmer.

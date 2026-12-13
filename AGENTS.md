@@ -44,7 +44,7 @@ needs a `BREAKING CHANGE:` footer:
   errors (`internal/cli/mcp.go`). Tool results reuse the CLI's result structs,
   so a JSON field change is an MCP change too.
 
-When you add or change a command, flag, JSON field, exit code or error code,
+When you add or change a command, flag, JSON field, exit code, or error code,
 update `skills/smobotctl/SKILL.md` and `llms.txt` in the same PR and run
 `make docs`. If the change is one a user would notice, update the matching
 page under `site/content/docs/` as well.
@@ -70,6 +70,12 @@ resolve.
 
 Never run tests or experiments against a real device from CI or without the
 user asking; tests use `internal/smobottest`.
+
+## Writing
+
+Use the serial (Oxford) comma in everything a person reads: docs, the
+website, the skills, help text, and comments. "Settings, recipes, and cooks",
+not "settings, recipes and cooks".
 
 ## Commit messages
 

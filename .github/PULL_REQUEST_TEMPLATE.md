@@ -25,5 +25,5 @@ Thanks for contributing! Please ensure your PR meets the checklist below.
 - [ ] `make test lint` pass locally.
 - [ ] `make docs` produces no diff.
 - [ ] Tests added/updated for the change.
-- [ ] `skills/smobotctl/SKILL.md` and `llms.txt` updated if commands, flags, JSON output or exit codes changed.
+- [ ] `skills/smobotctl/SKILL.md` and `llms.txt` updated if commands, flags, JSON output, or exit codes changed.
 - [ ] Tested against a real Smobot, or says why not.

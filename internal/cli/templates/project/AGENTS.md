@@ -1,7 +1,7 @@
 # Working in this repository
 
 This is a cooking repository: one household's grill settings, recipes,
-preferences and a record of past cooks. The grill has a Smobot controller,
+preferences, and a record of past cooks. The grill has a Smobot controller,
 which you reach with `smobotctl`.
 
 Read this file, then `notes/preferences.md`, before you answer anything
@@ -20,7 +20,7 @@ about a cook.
 
 ## Rules
 
-- **Look things up.** Read the `bbq-cooking` skill for temperatures, times
+- **Look things up.** Read the `bbq-cooking` skill for temperatures, times,
   and fire setup, and the `smobotctl` skill before driving the tool. Do
   not answer a temperature from memory.
 - **Their notes first.** Check `notes/preferences.md`, the recipe, and past
@@ -41,7 +41,7 @@ about a cook.
 
 ## Running a cook
 
-1. **Plan.** Find out the cut, its weight and when they want to eat. Read
+1. **Plan.** Find out the cut, its weight, and when they want to eat. Read
    the skill reference for the cut, their recipe if there is one, and any
    past cook of it. Give a plan: setup, pit temperature, target, a time
    estimate, when to light the fire.

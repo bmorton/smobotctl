@@ -1,6 +1,6 @@
 # Big Green Egg (and other kamados)
 
-Written for the Big Green Egg. Kamado Joe, Primo, Vision and other ceramic
+Written for the Big Green Egg. Kamado Joe, Primo, Vision, and other ceramic
 kamados work the same way; part names differ (the Egg's *convEGGtor* is a
 "heat deflector" or "plate setter" elsewhere).
 
@@ -27,7 +27,7 @@ that has overshot by 100°F (55°C) can take an hour to come back.
 ## Lighting
 
 1. Open the bottom vent fully. Open the dome.
-2. Light the lump with a fire starter cube, an electric starter or a torch.
+2. Light the lump with a fire starter cube, an electric starter, or a torch.
    - Low and slow: light **one** spot, in the centre.
    - Roasting or searing: light two or three spots.
 3. Leave the dome open about 10 minutes, until a patch of lump the size of a
@@ -108,7 +108,7 @@ Follow the Smobot's own instructions where they differ from this page.
   been nearly closed on a hot fire, lift the dome an inch or two (3-5 cm) for
   a few seconds before opening it fully. A starved fire given a rush of air
   can flash back at you.
-- The outside gets hot enough to burn. Keep it clear of walls, railings and
+- The outside gets hot enough to burn. Keep it clear of walls, railings, and
   awnings, and on a non-combustible surface or in its nest or table.
 - Never use water on the fire: thermal shock can crack ceramic.
 - Do not leave a hot Egg with the dome open and unattended.

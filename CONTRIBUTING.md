@@ -47,7 +47,7 @@ not cover.
   `.github/workflows/site.yml`.
 - `skills/smobotctl/SKILL.md` and `llms.txt` teach AI agents to use the CLI and
   are embedded in the binary. Update them by hand when commands, flags, JSON
-  output, exit codes or error codes change.
+  output, exit codes, or error codes change.
 - `skills/bbq-cooking/` is embedded too. When the meaning of a status field
   changes, check its "Supervising a cook with a Smobot" section.
 
@@ -57,7 +57,7 @@ The `bbq-cooking` skill (`skills/bbq-cooking/`) teaches AI agents how to plan
 and run a cook. Its temperatures and timings apply to every grill; what is
 grill-specific (lighting, setups, vent settings, shutdown) lives in one file
 per grill under `skills/bbq-cooking/references/grills/`. Today that is only
-the Big Green Egg. Guides for kettles, offsets, pellet grills, drums and other
+the Big Green Egg. Guides for kettles, offsets, pellet grills, drums, and other
 kamados are very welcome.
 
 1. Copy `skills/bbq-cooking/references/grills/TEMPLATE.md` to

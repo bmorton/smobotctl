@@ -16,7 +16,7 @@ layout: hextra-home
 {{< /hextra/hero-headline >}}
 <div class="hx:mt-6"></div>
 {{< hextra/hero-subtitle >}}
-  Watch the pit, change the setpoint and get told when the food is
+  Watch the pit, change the setpoint, and get told when the food is
   done. Over your own network, with no cloud account, by you or by
   an AI agent.
 {{< /hextra/hero-subtitle >}}
@@ -47,10 +47,10 @@ setpoint on 192.168.1.50: 225°F -> 250°F (confirmed)
 {{< hextra/feature-grid >}}
   {{< hextra/feature-card icon="wifi" title="Local, no account" subtitle="It talks to the Smobot on your own network. All it needs is the device's address, and `discover` finds that." link="docs/getting-started" >}}
   {{< hextra/feature-card icon="fire" title="Follow a cook" subtitle="A line per reading, a log of the whole cook, and a summary: how steady the pit was and how fast the food is rising." link="docs/cooking" >}}
-  {{< hextra/feature-card icon="bell" title="Wait for done" subtitle="Block until the food reaches a temperature, the pit settles or the lid opens, then run whatever comes next." link="docs/cooking#wait-for-something" >}}
-  {{< hextra/feature-card icon="sparkles" title="Made for agents" subtitle="JSON from every command, an MCP server, and `init`: a repository of your settings, recipes and cooks for an agent to work in." link="docs/repository" >}}
+  {{< hextra/feature-card icon="bell" title="Wait for done" subtitle="Block until the food reaches a temperature, the pit settles, or the lid opens, then run whatever comes next." link="docs/cooking#wait-for-something" >}}
+  {{< hextra/feature-card icon="sparkles" title="Made for agents" subtitle="JSON from every command, an MCP server, and `init`: a repository of your settings, recipes, and cooks for an agent to work in." link="docs/repository" >}}
   {{< hextra/feature-card icon="book-open" title="A cooking guide" subtitle="Pit and internal temperatures, timing, wrapping and resting, and how to light and run a Big Green Egg." link="docs/cooking-guide" >}}
-  {{< hextra/feature-card icon="chart-bar" title="Metrics" subtitle="One poller for everything that wants a reading: Prometheus metrics, JSON status and a health check." link="docs/monitoring" >}}
+  {{< hextra/feature-card icon="chart-bar" title="Metrics" subtitle="One poller for everything that wants a reading: Prometheus metrics, JSON status, and a health check." link="docs/monitoring" >}}
 {{< /hextra/feature-grid >}}
 
 <div class="smo-section">
@@ -115,7 +115,7 @@ Every command takes `-o json`. A reading the device is not reporting is `null`, 
 {{< /terminal >}}
 {{< /tab >}}
 {{< tab name="With an agent" >}}
-`init` sets up a directory with your settings, the guides, your recipes and a record of every cook. Open an agent there and ask.
+`init` sets up a directory with your settings, the guides, your recipes, and a record of every cook. Open an agent there and ask.
 
 {{< terminal title="claude" >}}
 <span class="p">$</span> <b>smobotctl init ~/cooking && cd ~/cooking</b>   <i># settings, guides, recipes, cook records</i>
@@ -131,4 +131,4 @@ Every command takes `-o json`. A reading the device is not reporting is `null`, 
 
 </div>
 
-<p class="smo-note">smobotctl is an independent project. It is not affiliated with, endorsed by or supported by Smobot or Big Green Egg; those names belong to their owners. The Smobot's local API is undocumented and may change with a firmware update.</p>
+<p class="smo-note">smobotctl is an independent project. It is not affiliated with, endorsed by, or supported by Smobot or Big Green Egg; those names belong to their owners. The Smobot's local API is undocumented and may change with a firmware update.</p>

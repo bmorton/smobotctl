@@ -17,7 +17,7 @@ served medium-rare to medium; that is below the USDA 145°F (63°C).
 
 ## Venison and other lean game
 
-Deer, elk, antelope and moose have almost no fat. Two ways work: hot and fast
+Deer, elk, antelope, and moose have almost no fat. Two ways work: hot and fast
 to no more than medium-rare, or low and slow with added moisture for the
 tough cuts. In between is dry.
 

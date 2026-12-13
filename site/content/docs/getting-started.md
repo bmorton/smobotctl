@@ -1,6 +1,6 @@
 ---
 title: Getting started
-description: "Install smobotctl, find the Smobot on your network and take a first reading."
+description: "Install smobotctl, find the Smobot on your network, and take a first reading."
 weight: 1
 ---
 
@@ -15,10 +15,10 @@ With Go:
 go install github.com/bmorton/smobotctl/cmd/smobotctl@latest
 ```
 
-Or download a binary for Linux, macOS or Windows from the
+Or download a binary for Linux, macOS, or Windows from the
 [latest release](https://github.com/bmorton/smobotctl/releases/latest),
-unpack it and put `smobotctl` somewhere on your `PATH`. Each release
-comes with checksums, a signature and build provenance.
+unpack it, and put `smobotctl` somewhere on your `PATH`. Each release
+comes with checksums, a signature, and build provenance.
 
 ```sh
 smobotctl version
@@ -95,7 +95,7 @@ smobotctl --host 127.0.0.1:8266 watch
 
 ## Next
 
-- [Through a cook](../cooking): watching, logging, waiting and changing
+- [Through a cook](../cooking): watching, logging, waiting, and changing
   the setpoint.
 - [Agents and scripts](../agents): driving smobotctl from a script or an
   AI agent.

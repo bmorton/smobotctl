@@ -35,7 +35,7 @@ go install github.com/bmorton/smobotctl/cmd/smobotctl@latest
 ```
 
 Or build from a checkout with `make build` (binary in `bin/`). Release
-binaries for Linux, macOS and Windows are attached to each
+binaries for Linux, macOS, and Windows are attached to each
 [GitHub release](https://github.com/bmorton/smobotctl/releases).
 
 ## Find your Smobot
@@ -71,7 +71,7 @@ The Smobot's own menu shows its IP address once it has joined your Wi-Fi.
 | `smobotctl discover [--save] [--subnet CIDR]` | find Smobots on the network |
 | `smobotctl wifi [--networks]` | the network the device is on and its signal strength |
 | `smobotctl config add\|list\|use\|remove\|units` | saved devices |
-| `smobotctl init [dir]` | set up a repository for settings, recipes and cook records, to work in with an agent |
+| `smobotctl init [dir]` | set up a repository for settings, recipes, and cook records, to work in with an agent |
 | `smobotctl raw [path]` | the device's untouched response |
 | `smobotctl simulate [--speed 60]` | a simulated Smobot to try all of the above against |
 | `smobotctl skill list\|show\|install` | the guides for AI agents |
@@ -133,8 +133,8 @@ For AI agents, two skills ship inside the binary:
 - [`smobotctl`](skills/smobotctl/SKILL.md): driving this CLI. The output
   schema, the setpoint rules, what to do for each error.
 - [`bbq-cooking`](skills/bbq-cooking/SKILL.md): the cooking itself. Pit and
-  internal temperatures, timing, wrapping and resting for beef, pork, poultry,
-  lamb, game and seafood; fire setup and lighting, with a full guide for the
+  internal temperatures, timing, wrapping, and resting for beef, pork, poultry,
+  lamb, game, and seafood; fire setup and lighting, with a full guide for the
   Big Green Egg and other kamados. It works without a Smobot too.
 
 ```sh
@@ -146,7 +146,7 @@ smobotctl skill show bbq-cooking --file references/pork.md
 
 ### A repository to cook from
 
-Keep your settings, recipes, preferences and a record of every cook in one
+Keep your settings, recipes, preferences, and a record of every cook in one
 directory, and work in it with an agent:
 
 ```sh
@@ -155,8 +155,8 @@ cd ~/cooking && claude
 ```
 
 `init` writes `smobotctl.yaml` (so nothing there needs `--host`), an
-`AGENTS.md` that tells the agent how to plan, log and write up a cook, both
-skills, an `.mcp.json`, and `notes/`, `recipes/` and `cooks/`. Run it again
+`AGENTS.md` that tells the agent how to plan, log, and write up a cook, both
+skills, an `.mcp.json`, and `notes/`, `recipes/`, and `cooks/`. Run it again
 after an upgrade to refresh the skills; it leaves your files alone.
 [More](https://smobotctl.bmorton.dev/docs/repository/).
 
@@ -240,7 +240,7 @@ settings.
 ## What it does not do
 
 The device's local API has no way to start or stop a cook, set food probe
-alarms, run ramp programs, tune the PID or show history, so neither does
+alarms, run ramp programs, tune the PID, or show history, so neither does
 smobotctl. It keeps its own log instead (`watch --log`, `summary`). More is
 on the [roadmap](docs/PLAN.md), which also covers what the mySMOBOT cloud API would
 add and why it is not used so far.
@@ -253,7 +253,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md); AI coding agents, [AGENTS.md](AGENTS.md)
 
 [MIT](LICENSE).
 
-smobotctl is an independent project. It is not affiliated with, endorsed by or
+smobotctl is an independent project. It is not affiliated with, endorsed by, or
 supported by Smobot or Big Green Egg; those names belong to their owners. The
 device API it uses is undocumented and may change with a firmware update.
 

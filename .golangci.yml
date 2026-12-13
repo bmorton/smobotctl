@@ -38,7 +38,7 @@ linters:
       - linters:
           - lll
         source: 'jsonschema:"'
-      # Repeated literals, slice growth and long runs of assertions in tests
+      # Repeated literals, slice growth, and long runs of assertions in tests
       # are not worth abstracting.
       - linters:
           - dupl

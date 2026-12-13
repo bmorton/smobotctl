@@ -20,13 +20,13 @@ not been tried on a live cook yet.
 {{< cards >}}
   {{< card link="getting-started" icon="play" title="Getting Started" subtitle="Install it, find your Smobot, take a reading." >}}
   {{< card link="cooking" icon="fire" title="Through a Cook" subtitle="Watch, log, wait, summarize, change the setpoint." >}}
-  {{< card link="repository" icon="folder-open" title="A Cooking Repository" subtitle="Settings, recipes and cook records in one place, for an agent to work in." >}}
-  {{< card link="agents" icon="sparkles" title="Agents and Scripts" subtitle="JSON, exit codes, skills and the MCP server." >}}
-  {{< card link="cooking-guide" icon="book-open" title="The Cooking Guide" subtitle="Temperatures, timing and grill setup, for people and agents." >}}
+  {{< card link="repository" icon="folder-open" title="A Cooking Repository" subtitle="Settings, recipes, and cook records in one place, for an agent to work in." >}}
+  {{< card link="agents" icon="sparkles" title="Agents and Scripts" subtitle="JSON, exit codes, skills, and the MCP server." >}}
+  {{< card link="cooking-guide" icon="book-open" title="The Cooking Guide" subtitle="Temperatures, timing, and grill setup, for people and agents." >}}
   {{< card link="monitoring" icon="chart-bar" title="Metrics" subtitle="One poller, shared: Prometheus and JSON." >}}
   {{< card link="device" icon="chip" title="The Device" subtitle="What the Smobot can and cannot do over the network." >}}
   {{< card link="reference" icon="terminal" title="Command Reference" subtitle="Every command and flag." >}}
-  {{< card link="https://github.com/bmorton/smobotctl/releases/latest" icon="download" title="Releases" subtitle="Binaries for Linux, macOS and Windows." >}}
+  {{< card link="https://github.com/bmorton/smobotctl/releases/latest" icon="download" title="Releases" subtitle="Binaries for Linux, macOS, and Windows." >}}
 {{< /cards >}}
 
 Something wrong, or missing from these pages?

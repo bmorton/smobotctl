@@ -1,13 +1,13 @@
 ---
 title: A cooking repository
-description: "Keep your Smobot settings, recipes, preferences and a record of every cook in one directory, and work in it with an AI agent."
+description: "Keep your Smobot settings, recipes, preferences, and a record of every cook in one directory, and work in it with an AI agent."
 weight: 3
 ---
 
 `smobotctl init` sets up a directory that holds everything about your
 cooking: the Smobot's settings, your recipes, how you like things done,
 and a record of every cook. Open an AI agent there and it has what it
-needs to plan a cook, follow it and write it up.
+needs to plan a cook, follow it, and write it up.
 
 ## Set one up
 
@@ -92,7 +92,7 @@ run them there. `--config`, or `SMOBOTCTL_CONFIG`, still overrides it.
 
 - look temperatures and times up in the cooking guide, not answer from
   memory
-- read your preferences, the recipe and past cooks of the same cut
+- read your preferences, the recipe, and past cooks of the same cut
   before giving a plan
 - ask before changing the setpoint, unless you have told it to manage
   the pit for this cook

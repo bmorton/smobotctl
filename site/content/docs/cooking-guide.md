@@ -24,15 +24,15 @@ smobotctl skill show bbq-cooking --file references/beef.md
 | [`beef.md`](https://github.com/bmorton/smobotctl/blob/main/skills/bbq-cooking/references/beef.md) | brisket, short ribs, chuck, tri-tip, prime rib, steaks, burgers |
 | [`pork.md`](https://github.com/bmorton/smobotctl/blob/main/skills/bbq-cooking/references/pork.md) | butt and shoulder, ribs, loin, tenderloin, chops, belly, ham, sausage |
 | [`poultry.md`](https://github.com/bmorton/smobotctl/blob/main/skills/bbq-cooking/references/poultry.md) | chicken whole and in parts, turkey, duck |
-| [`lamb-and-game.md`](https://github.com/bmorton/smobotctl/blob/main/skills/bbq-cooking/references/lamb-and-game.md) | lamb leg, rack, shoulder and chops; venison, boar and other game |
+| [`lamb-and-game.md`](https://github.com/bmorton/smobotctl/blob/main/skills/bbq-cooking/references/lamb-and-game.md) | lamb leg, rack, shoulder, and chops; venison, boar, and other game |
 | [`seafood.md`](https://github.com/bmorton/smobotctl/blob/main/skills/bbq-cooking/references/seafood.md) | fish, salmon, shrimp, scallops, lobster, shellfish |
 | [`techniques.md`](https://github.com/bmorton/smobotctl/blob/main/skills/bbq-cooking/references/techniques.md) | direct and indirect heat, reverse sear, the stall, wrapping, resting, probe placement, wood, planning back from a serving time |
-| [`grills/big-green-egg.md`](https://github.com/bmorton/smobotctl/blob/main/skills/bbq-cooking/references/grills/big-green-egg.md) | lighting, setups, vent settings, shutdown and safety on a Big Green Egg or another kamado, with and without a Smobot |
+| [`grills/big-green-egg.md`](https://github.com/bmorton/smobotctl/blob/main/skills/bbq-cooking/references/grills/big-green-egg.md) | lighting, setups, vent settings, shutdown, and safety on a Big Green Egg or another kamado, with and without a Smobot |
 
 ## Which grills
 
 Most of the guide does not care what you cook on: a brisket is done when
-it is done. Where the grill matters, in lighting it, setting it up and
+it is done. Where the grill matters, in lighting it, setting it up, and
 holding a temperature, the guide is written for the Big Green Egg and
 other kamados, since that is what a Smobot fits.
 

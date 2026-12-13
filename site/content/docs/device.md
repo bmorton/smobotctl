@@ -15,7 +15,7 @@ down in
 **It is slow.** An answer can take many seconds, and the device handles
 one request at a time. smobotctl sends one request at a time, waits up to
 30 seconds, and tries a read once more. Avoid pointing several pollers at
-it at once: smobotctl, Home Assistant and the phone app all count. To
+it at once: smobotctl, Home Assistant, and the phone app all count. To
 share one, see [Metrics](../monitoring).
 
 **It has no security.** The API has no password. Anyone on your network
@@ -31,7 +31,7 @@ whether or not it took the value. See
 ## What it cannot do
 
 The local API has no way to start or stop a cook, set a food probe
-alarm, run a ramp program, tune the PID or show history, so neither does
+alarm, run a ramp program, tune the PID, or show history, so neither does
 smobotctl. In place of history it keeps its own log, and in place of
 alarms it has [`wait`](../cooking#wait-for-something).
 
@@ -39,7 +39,7 @@ alarms it has [`wait`](../cooking#wait-for-something).
 
 Some of the device's endpoints can knock it off your network or replace
 its firmware. No smobotctl command uses them: none changes Wi-Fi
-settings, sets the device's IP address or touches firmware updates, and
+settings, sets the device's IP address, or touches firmware updates, and
 `wifi` only reads. The one way to reach them is to name one yourself
 with `raw`, below.
 

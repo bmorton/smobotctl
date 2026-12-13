@@ -22,7 +22,7 @@ func serveCommand() *cli.Command {
 		Name:  "serve",
 		Usage: "poll the device and share the readings over HTTP (Prometheus metrics, JSON)",
 		Description: "Polls the device on an interval and serves the latest reading to anyone\n" +
-			"who asks, so that Prometheus, Grafana, Home Assistant and scripts can all\n" +
+			"who asks, so that Prometheus, Grafana, Home Assistant, and scripts can all\n" +
 			"watch one cook through a single poller instead of each querying a device\n" +
 			"that handles one request at a time.\n\n" +
 			"   /metrics   Prometheus text format\n" +

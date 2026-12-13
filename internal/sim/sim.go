@@ -3,7 +3,7 @@
 // without a grill.
 //
 // It copies the real device's quirks on purpose. Setpoint writes are
-// form-encoded, always answered "OK", ignored while inactive and rounded down
+// form-encoded, always answered "OK", ignored while inactive, and rounded down
 // to a multiple of 5.
 package sim
 

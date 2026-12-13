@@ -20,7 +20,7 @@ Modeled on `bmorton/temporal-operator`, minus everything Kubernetes.
   (linux/darwin/windows, amd64/arm64), SBOMs, keyless cosign signature on the
   checksums, SLSA provenance.
 - Dependabot with auto-merge for non-major bumps.
-- `hack/github-settings.sh`: merge methods, the `main` ruleset and required
+- `hack/github-settings.sh`: merge methods, the `main` ruleset, and required
   checks, kept in the repo instead of the GitHub UI.
 
 Not carried over: container images, Helm chart, e2e/nightly, docs site,
@@ -38,14 +38,14 @@ change-detection to skip suites (the whole CI run is a couple of minutes).
 - Agent docs: `skills/smobotctl/SKILL.md` and `llms.txt`, embedded in the
   binary (`smobotctl skill show`, `smobotctl skill install`).
 - Tests against a fake device that behaves like the real one.
-- A second skill, `bbq-cooking`: temperatures, timing and technique for all
+- A second skill, `bbq-cooking`: temperatures, timing, and technique for all
   the usual meats, and a Big Green Egg guide. Other grills by contribution.
 
 ## Phase 2: prove it on hardware, ship 0.1.0
 
 Done, against an inactive device (2026-12-13): `status` and `raw` work; the
 device's web UI and scripts have been read end to end, and they show the local
-API is just status, setpoint and Wi-Fi setup (see
+API is just status, setpoint, and Wi-Fi setup (see
 [smobot-api.md](./smobot-api.md)). So there is nothing more to wrap natively,
 and phase 3 is the way to add features.
 
@@ -60,7 +60,7 @@ Still to do, during a cook:
 4. See whether `/ajax/getConstants` returns anything while active.
 5. Settle the open fields: `time`, `sot`, `flg`, `ld` while inactive, and
    whether the 100-800 range holds on a Celsius unit.
-6. Merge the first release PR; check the binaries, signature and provenance.
+6. Merge the first release PR; check the binaries, signature, and provenance.
 
 ## Phase 3: cook automation for agents
 
@@ -85,9 +85,9 @@ What makes this more than a status reader. All local, no cloud.
 ## Phase 4: reach
 
 - Go public (done): the repository is public, with secret scanning, CodeQL,
-  private vulnerability reporting and the website at smobotctl.bmorton.dev
+  private vulnerability reporting, and the website at smobotctl.bmorton.dev
   (all applied by `hack/github-settings.sh`).
-- Homebrew tap, shell completion and man pages in the release archives.
+- Homebrew tap, shell completion, and man pages in the release archives.
 - `smobotctl mcp` (done): the same operations as MCP tools over stdio, and
   the skills as tools and resources, for agents that cannot run a shell.
   Still open: a way to wait on a condition that fits MCP (a notification or
@@ -113,7 +113,7 @@ What it costs:
 - Storing account credentials or tokens (keychain work on three platforms).
 - A dependency on an undocumented service that could change or go away
   without notice.
-- A second code path where units, field names and "online" semantics differ
+- A second code path where units, field names, and "online" semantics differ
   from local.
 
 Recommendation: do not build it yet. Phase 3 replaces the alarms and the graph

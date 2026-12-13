@@ -110,7 +110,7 @@ func newMCPServer(build Build, defaults selection) (*mcp.Server, error) {
 		Name:  "status",
 		Title: "Read the grill",
 		Description: "Read the Smobot once: controller state (active or inactive), grill temperature, setpoint, " +
-			"both food probes, damper position and lid. Unreported readings are null.",
+			"both food probes, damper position, and lid. Unreported readings are null.",
 		Annotations: readOnly,
 	}, m.status)
 
@@ -159,7 +159,7 @@ func newMCPServer(build Build, defaults selection) (*mcp.Server, error) {
 		Name:  "list_guides",
 		Title: "List the cooking and usage guides",
 		Description: "List the guides this server carries and their files: bbq-cooking (temperatures, timing, " +
-			"techniques and grill setup for every common meat) and smobotctl (how the controller behaves).",
+			"techniques, and grill setup for every common meat) and smobotctl (how the controller behaves).",
 		Annotations: readOnly,
 	}, m.listGuides)
 
