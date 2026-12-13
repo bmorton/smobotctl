@@ -165,6 +165,18 @@ scan the local network for Smobots
 
 Shows a list of commands or help for one command
 
+## wifi
+
+show the Wi-Fi network the device is on and its signal strength
+
+**--help, -h**: show help (default: false)
+
+**--networks**: also list every network the device saw in its last scan (default: false)
+
+### help, h
+
+Shows a list of commands or help for one command
+
 ## config
 
 manage saved devices and preferences

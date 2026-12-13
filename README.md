@@ -65,6 +65,7 @@ The Smobot's own menu shows its IP address once it has joined your Wi-Fi.
 | `smobotctl setpoint get` | the current target |
 | `smobotctl setpoint set 225` | change the target (`225f` and `107c` also work) |
 | `smobotctl discover [--save] [--subnet CIDR]` | find Smobots on the network |
+| `smobotctl wifi [--networks]` | the network the device is on and its signal strength |
 | `smobotctl config add\|list\|use\|remove\|units` | saved devices |
 | `smobotctl raw [path]` | the device's untouched response |
 | `smobotctl simulate [--speed 60]` | a simulated Smobot to try all of the above against |

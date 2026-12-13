@@ -161,6 +161,24 @@ What to know:
 - A bare number is in the device's unit. Add `f` or `c` when the user gave you
   a unit, so a mismatch is converted rather than sent raw.
 
+## Connection trouble
+
+```sh
+smobotctl -o json wifi
+```
+
+```json
+{"host": "192.168.1.50", "connected": true, "ssid": "backyard",
+ "signal_dbm": -61, "encryption": "WPA2_PSK"}
+```
+
+When the device is slow or polls fail now and then, check `signal_dbm`:
+around -50 is excellent, below about -75 is weak, and a Smobot at the far end
+of a garden often is. The figure is from the device's last scan, so it can be
+stale, and `null` if that scan missed its own network. `--networks` adds the
+other networks it saw. This is read-only; smobotctl cannot change the
+device's Wi-Fi.
+
 ## Practising without a grill
 
 `smobotctl simulate` serves a simulated Smobot with a running cook, with the
