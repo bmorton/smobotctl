@@ -1,7 +1,7 @@
 ---
 title: The device
 description: "What a Smobot can and cannot do over the local network, and what smobotctl does about its quirks."
-weight: 7
+weight: 8
 ---
 
 The Smobot serves a small web page and an API on your network. Neither

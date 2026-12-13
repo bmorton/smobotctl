@@ -1,7 +1,7 @@
 ---
 title: Through a cook
 description: "Watch a cook with smobotctl: a line per reading, a log, a summary with a rough ETA, waiting for a temperature, and changing the setpoint."
-weight: 2
+weight: 3
 ---
 
 The commands you use while something is on the grill.

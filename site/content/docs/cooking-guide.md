@@ -1,7 +1,7 @@
 ---
 title: The cooking guide
 description: "The bbq-cooking skill that ships with smobotctl: pit and internal temperatures, timing, wrapping and resting, and how to light and run a Big Green Egg."
-weight: 5
+weight: 6
 ---
 
 smobotctl carries a second guide that has nothing to do with commands:

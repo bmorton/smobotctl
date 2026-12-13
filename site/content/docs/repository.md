@@ -1,7 +1,7 @@
 ---
 title: A cooking repository
 description: "Keep your Smobot settings, recipes, preferences, and a record of every cook in one directory, and work in it with an AI agent."
-weight: 3
+weight: 4
 ---
 
 `smobotctl init` sets up a directory that holds everything about your

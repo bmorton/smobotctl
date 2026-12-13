@@ -22,9 +22,9 @@ layout: hextra-home
 {{< /hextra/hero-subtitle >}}
 <div class="smo-hero-actions">
 {{< hextra/hero-button text="Get Started" link="docs/getting-started" >}}
-<a class="smo-secondary" href="docs/agents">Use it with an agent</a>
+<a class="smo-secondary" href="docs/agent-setup">Have an agent set it up</a>
 </div>
-<div class="smo-install">go install github.com/bmorton/smobotctl/cmd/smobotctl@latest</div>
+<div class="smo-install">curl -fsSL https://smobotctl.bmorton.dev/install.sh | sh</div>
 </div>
 {{< terminal title="smobotctl" >}}
 <span class="p">$</span> <b>smobotctl status</b>
@@ -52,6 +52,22 @@ setpoint on 192.168.1.50: 225°F -> 250°F (confirmed)
   {{< hextra/feature-card icon="book-open" title="A cooking guide" subtitle="Pit and internal temperatures, timing, wrapping and resting, and how to light and run a Big Green Egg." link="docs/cooking-guide" >}}
   {{< hextra/feature-card icon="chart-bar" title="Metrics" subtitle="One poller for everything that wants a reading: Prometheus metrics, JSON status, and a health check." link="docs/monitoring" >}}
 {{< /hextra/feature-grid >}}
+
+<div class="smo-section">
+<h2>One prompt to set it up</h2>
+<p class="smo-lede">Paste this into Claude Code or another agent. It installs smobotctl, finds your Smobot, and builds a repository of your settings, recipes, and cooks to work from.</p>
+</div>
+
+<div class="smo-prompt">
+
+```text
+Set up smobotctl and a cooking repository for me by following the
+instructions at https://smobotctl.bmorton.dev/setup.md. Do both parts.
+Put the repository in ~/cooking.
+```
+
+<p><a href="docs/agent-setup">What the agent will do, and other prompts</a></p>
+</div>
 
 <div class="smo-section">
 <h2>Through a cook</h2>
