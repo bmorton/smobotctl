@@ -48,6 +48,8 @@ Core commands:
 - `smobotctl -o json wifi`: the network the device is on and its signal
   strength (read-only).
 - `smobotctl config add|list|use|remove|units`: saved devices.
+- `smobotctl serve`: one background poller; Prometheus `/metrics`, cached
+  JSON `/status` and `/healthz` on 127.0.0.1:9464.
 - `smobotctl simulate [--speed 60]`: a simulated device on 127.0.0.1:8266 for
   trying commands without a grill.
 

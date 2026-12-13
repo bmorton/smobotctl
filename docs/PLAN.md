@@ -91,9 +91,10 @@ What makes this more than a status reader. All local, no cloud.
   the skills as tools and resources, for agents that cannot run a shell.
   Still open: a way to wait on a condition that fits MCP (a notification or
   task, not a blocked call).
-- `smobotctl serve`: Prometheus metrics and/or MQTT, for Grafana and Home
-  Assistant users who want one poller rather than several fighting over a
-  device that handles one request at a time.
+- `smobotctl serve` (done): one poller, shared as Prometheus metrics and a
+  cached JSON status, for Grafana and Home Assistant users who would otherwise
+  have several pollers fighting over a device that handles one request at a
+  time. Still open: MQTT with Home Assistant discovery.
 
 ## Phase 5: cloud (only if needed)
 

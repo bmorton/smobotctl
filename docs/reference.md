@@ -367,6 +367,20 @@ serve the device and the cooking guides to an AI agent over MCP (stdio)
 
 Shows a list of commands or help for one command
 
+## serve
+
+poll the device and share the readings over HTTP (Prometheus metrics, JSON)
+
+**--help, -h**: show help (default: false)
+
+**--interval, -i**="": time between polls (default: 30s)
+
+**--listen**="": address to serve on (default: 127.0.0.1:9464)
+
+### help, h
+
+Shows a list of commands or help for one command
+
 ## version
 
 print version information

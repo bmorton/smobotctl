@@ -72,6 +72,7 @@ The Smobot's own menu shows its IP address once it has joined your Wi-Fi.
 | `smobotctl raw [path]` | the device's untouched response |
 | `smobotctl simulate [--speed 60]` | a simulated Smobot to try all of the above against |
 | `smobotctl skill list\|show\|install` | the guides for AI agents |
+| `smobotctl serve [--listen :9464]` | one poller for everyone: Prometheus `/metrics`, JSON `/status`, `/healthz` |
 | `smobotctl mcp` | an MCP server (stdio) with the same operations and the guides |
 
 Global flags: `--host`/`-H`, `--device`/`-d`, `--output`/`-o text|json`,
@@ -168,6 +169,25 @@ results have the same fields as `-o json`.
 
 [`llms.txt`](llms.txt) is the short index. Cook on something other than a
 kamado? [Grill guides are wanted](CONTRIBUTING.md#adding-a-grill-guide).
+
+## Metrics and sharing one poller
+
+The device answers one request at a time, so several things polling it
+directly get in each other's way. `smobotctl serve` polls once and shares the
+result:
+
+```sh
+smobotctl serve --listen 0.0.0.0:9464 --interval 30s
+curl -s localhost:9464/metrics | grep smobot_grill
+# smobot_grill_temperature{host="192.168.1.50",unit="f"} 229
+```
+
+`/metrics` is Prometheus text format, `/status` is the same JSON as
+`smobotctl -o json status`, and `/healthz` is 503 while the device is
+unreachable. Readings the device is not reporting are left out of `/metrics`
+rather than exported as zero, and no temperatures are exported while it is
+unreachable. It is read-only and unauthenticated; it listens on localhost
+unless you say otherwise.
 
 ## Configuration
 
