@@ -34,6 +34,8 @@ Core commands:
   while a cook is active, and is verified by reading it back.
 - `smobotctl -o json discover [--save] [--subnet CIDR]`: find devices.
 - `smobotctl config add|list|use|remove|units`: saved devices.
+- `smobotctl simulate [--speed 60]`: a simulated device on 127.0.0.1:8266 for
+  trying commands without a grill.
 
 ## Docs
 

@@ -152,6 +152,7 @@ func New(build Build, stdout, stderr io.Writer) *cli.Command {
 			discoverCommand(),
 			configCommand(),
 			rawCommand(),
+			simulateCommand(),
 			skillCommand(),
 			versionCommand(build),
 			docsCommand(),

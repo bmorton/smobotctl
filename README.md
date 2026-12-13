@@ -66,6 +66,7 @@ The Smobot's own menu shows its IP address once it has joined your Wi-Fi.
 | `smobotctl discover [--save] [--subnet CIDR]` | find Smobots on the network |
 | `smobotctl config add\|list\|use\|remove\|units` | saved devices |
 | `smobotctl raw [path]` | the device's untouched response |
+| `smobotctl simulate [--speed 60]` | a simulated Smobot to try all of the above against |
 | `smobotctl skill list\|show\|install` | the guides for AI agents |
 
 Global flags: `--host`/`-H`, `--device`/`-d`, `--output`/`-o text|json`,
