@@ -66,6 +66,15 @@ func New(t *testing.T) *Device {
 		}
 		_, _ = w.Write([]byte("OK"))
 	})
+	mux.HandleFunc("POST /ajax/get-networks", func(w http.ResponseWriter, r *http.Request) {
+		d.mu.Lock()
+		defer d.mu.Unlock()
+		d.requests = append(d.requests, "POST /ajax/get-networks reconnect="+r.PostFormValue("reconnect"))
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"status":true,"connected":true,"network":"backyard","available":[
+			{"id":1,"title":"neighbour","signal":-88,"encryption":"WPA2_PSK"},
+			{"id":2,"title":"backyard","signal":-61,"encryption":"WPA2_PSK"}]}`))
+	})
 	d.Server = httptest.NewServer(mux)
 	t.Cleanup(d.Close)
 	return d

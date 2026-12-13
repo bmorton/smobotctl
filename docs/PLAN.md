@@ -78,7 +78,7 @@ What makes this more than a status reader. All local, no cloud.
   ntfy/webhook if that proves too bare.
 - `simulate` (done): a simulated device with a cook model, so agents and
   people can try commands and build automations without lighting a fire.
-- `wifi`: the network the device is on and its signal strength, from
+- `wifi` (done): the network the device is on and its signal strength, from
   `/ajax/get-networks` (read-only; never the join or rescan calls).
 
 ## Phase 4: reach

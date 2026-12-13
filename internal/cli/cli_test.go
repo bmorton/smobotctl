@@ -564,3 +564,26 @@ func TestWaitHold(t *testing.T) {
 		t.Errorf("returned after %s, before the condition had held for 2s", held)
 	}
 }
+
+func TestWifi(t *testing.T) {
+	dev := smobottest.New(t)
+	res := run(t, tempConfig(t), "--host", dev.Host(), "-o", "json", "wifi")
+	got := decode(t, res.stdout)
+	if res.code != ExitOK || got["ssid"] != "backyard" || got["signal_dbm"] != -61.0 || got["connected"] != true {
+		t.Fatalf("wifi: exit %d, %s %s", res.code, res.stdout, res.stderr)
+	}
+	if _, listed := got["networks"]; listed {
+		t.Errorf("the scan list should only appear with --networks: %s", res.stdout)
+	}
+	// The device must never be asked to rescan: that can drop it off Wi-Fi.
+	if !slices.Contains(dev.Requests(), "POST /ajax/get-networks reconnect=false") {
+		t.Errorf("requests = %v, want a single reconnect=false read", dev.Requests())
+	}
+
+	res = run(t, tempConfig(t), "--host", dev.Host(), "wifi", "--networks")
+	for _, want := range []string{"backyard", "-61 dBm (good)", "neighbour", "-88 dBm"} {
+		if !strings.Contains(res.stdout, want) {
+			t.Errorf("wifi --networks output lacks %q:\n%s", want, res.stdout)
+		}
+	}
+}

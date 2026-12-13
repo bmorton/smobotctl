@@ -29,6 +29,9 @@ Pages: `/` (status and setpoint), `/wifi` (scan and join), `/ipconfig` (DHCP or
 static IP, netmask, gateway; commented out of the menu but served), `/update`
 (firmware).
 
+`smobotctl wifi` uses `get-networks` with `reconnect=false` and nothing else
+on this list.
+
 **Do not touch:** `/ajax/connect` and `get-networks` with `reconnect=true`
 re-join or re-scan Wi-Fi; a POST to `/ipconfig` changes the device's address;
 `/update` is a firmware updater and has not even been fetched, since on this
