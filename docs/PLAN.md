@@ -66,10 +66,10 @@ Still to do, during a cook:
 
 What makes this more than a status reader. All local, no cloud.
 
-- `wait`: block until a condition holds, with a deadline and distinct exit
-  codes. `--food1 203`, `--grill-within 10` (of setpoint), `--grill-below 180`
-  (fire dying), `--lid-open`, `--for 5m` (held that long). The agent pattern is
-  "tell me when the brisket hits 203".
+- `wait` (done): block until a condition holds, with a deadline and its own
+  exit code. `--food1 203`, `--grill-within 10` (of setpoint), `--grill-below
+  180` (fire dying), `--lid-open`, `--for 5m` (held that long). The agent
+  pattern is "tell me when the brisket hits 203".
 - `log`: record readings to a JSONL or SQLite file for the length of a cook;
   `history` and `summary` read it back: min/max, time in range, rate of rise,
   and a rough ETA for a food probe to reach a target.
