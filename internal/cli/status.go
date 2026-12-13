@@ -14,7 +14,7 @@ import (
 func statusCommand() *cli.Command {
 	return &cli.Command{
 		Name:  "status",
-		Usage: "show the current grill, probe and damper readings",
+		Usage: "show the current grill, probe, and damper readings",
 		Description: "Reads the device once. Readings the device is not reporting (an unplugged\n" +
 			"probe, the damper while inactive) are shown as `-` and are null in JSON.\n\n" +
 			"Temperatures are in the unit the device itself is set to. The device does\n" +

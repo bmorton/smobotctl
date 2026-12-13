@@ -17,14 +17,14 @@ learns, and tell you when it does.
 - Units: °F
 - Steak and chops:
 - Poultry:
-- Bark, smoke and spice:
+- Bark, smoke, and spice:
 - Wrap in foil, paper, or not at all:
 
 ## Who we cook for
 
 - Usual number of people:
 - Allergies and things to avoid:
-- Anyone pregnant, elderly, very young or immunocompromised (the agent
+- Anyone pregnant, elderly, very young, or immunocompromised (the agent
   will be stricter about safe temperatures):
 
 ## What we have learned

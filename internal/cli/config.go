@@ -123,7 +123,7 @@ func configList(_ context.Context, cmd *cli.Command) error {
 	})
 }
 
-// mutateConfig loads the config, applies fn, saves it and prints the result.
+// mutateConfig loads the config, applies fn, saves it, and prints the result.
 func mutateConfig(cmd *cli.Command, fn func(cfg *config.Config) (string, error)) error {
 	cfg, path, err := loadConfig(cmd)
 	if err != nil {

@@ -130,7 +130,7 @@ func ParseStatus(body []byte) (*Status, error) {
 	return s, nil
 }
 
-// reading returns the integer at key, or nil when it is absent, malformed or
+// reading returns the integer at key, or nil when it is absent, malformed, or
 // the not-reported sentinel.
 func reading(fields map[string]json.RawMessage, key string) *int {
 	v, ok := flexInt(fields[key])

@@ -66,7 +66,7 @@ else the user config dir; see `config path`)
 
 ### status
 
-show the current grill, probe and damper readings
+show the current grill, probe, and damper readings
 
 **--help, -h**: show help (default: false)
 
@@ -282,7 +282,7 @@ Shows a list of commands or help for one command
 
 ### init
 
-set up a directory to keep settings, recipes and cook records in, for work with an agent
+set up a directory to keep settings, recipes, and cook records in, for work with an agent
 
 **--force**: replace files that exist (never smobotctl.yaml) (default: false)
 

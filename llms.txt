@@ -11,7 +11,7 @@ Quick start for agents:
 - Run `smobotctl skill show` to print the full usage guide the installed
   binary ships with; it always matches that version.
 - Run `smobotctl skill show bbq-cooking` for cooking guidance: pit and
-  internal temperatures, timing and fire setup. `smobotctl skill list` shows
+  internal temperatures, timing, and fire setup. `smobotctl skill list` shows
   its reference files; print one with `--file`.
 - Always pass `-o json`. Results are on stdout; errors are on stderr as
   `{"error":{"code","message","hint"}}`.
@@ -52,19 +52,19 @@ Core commands:
   the user's config.
 - `smobotctl init [dir]`: set up a cooking repository to work in with an
   agent: `smobotctl.yaml`, `AGENTS.md`, the skills, `.mcp.json`, and
-  directories for preferences, recipes and cook records.
+  directories for preferences, recipes, and cook records.
 - `smobotctl serve`: one background poller; Prometheus `/metrics`, cached
-  JSON `/status` and `/healthz` on 127.0.0.1:9464.
+  JSON `/status`, and `/healthz` on 127.0.0.1:9464.
 - `smobotctl simulate [--speed 60]`: a simulated device on 127.0.0.1:8266 for
   trying commands without a grill.
 
 ## Docs
 
 - [Agent skill](skills/smobotctl/SKILL.md): the complete guide, with output
-  schemas, the setpoint rules and an error table. Install it for Claude Code
+  schemas, the setpoint rules, and an error table. Install it for Claude Code
   with `smobotctl skill install`.
 - [BBQ cooking skill](skills/bbq-cooking/SKILL.md): planning and supervising
-  a cook. Safe and target temperatures for beef, pork, poultry, lamb, game
+  a cook. Safe and target temperatures for beef, pork, poultry, lamb, game,
   and seafood; techniques; a Big Green Egg guide; notes for other grills.
 - [Command reference](docs/reference.md): every command and flag, generated
   from the CLI.

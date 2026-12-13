@@ -1,6 +1,6 @@
 ---
 title: Metrics
-description: "smobotctl serve polls the Smobot once and shares the reading: Prometheus metrics, JSON status and a health check."
+description: "smobotctl serve polls the Smobot once and shares the reading: Prometheus metrics, JSON status, and a health check."
 weight: 6
 ---
 

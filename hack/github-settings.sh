@@ -9,7 +9,7 @@
 #
 # It also lets GitHub Actions create pull requests, which release-please needs.
 #
-# Secret scanning, CodeQL, Pages and private vulnerability reporting are not
+# Secret scanning, CodeQL, Pages, and private vulnerability reporting are not
 # available on a private repository on a free plan; those steps are skipped
 # with a note there.
 #

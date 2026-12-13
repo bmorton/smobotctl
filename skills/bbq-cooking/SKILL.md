@@ -1,6 +1,6 @@
 ---
 name: bbq-cooking
-description: Plan and run cooks on a grill or smoker - pit temperatures, target internal temperatures, timing, wrapping and resting for beef, pork, poultry, lamb, game and seafood, plus fire setup and lighting (Big Green Egg and other kamados in detail). Use when asked what temperature to cook or pull a meat at, how long a cook will take, how to set up or light the grill, or to plan or supervise a cook, including with a Smobot controller and smobotctl.
+description: Plan and run cooks on a grill or smoker - pit temperatures, target internal temperatures, timing, wrapping, and resting for beef, pork, poultry, lamb, game, and seafood, plus fire setup and lighting (Big Green Egg and other kamados in detail). Use when asked what temperature to cook or pull a meat at, how long a cook will take, how to set up or light the grill, or to plan or supervise a cook, including with a Smobot controller and smobotctl.
 ---
 
 # BBQ cooking
@@ -28,10 +28,10 @@ it takes, and how to set up the fire.
 | [references/beef.md](references/beef.md) | brisket, short ribs, chuck, tri-tip, prime rib, steaks, burgers |
 | [references/pork.md](references/pork.md) | butt/shoulder, ribs, loin, tenderloin, chops, belly, ham, sausage |
 | [references/poultry.md](references/poultry.md) | chicken (whole, spatchcock, parts, wings), turkey, duck |
-| [references/lamb-and-game.md](references/lamb-and-game.md) | lamb leg, rack, shoulder, chops; venison, boar and other game |
+| [references/lamb-and-game.md](references/lamb-and-game.md) | lamb leg, rack, shoulder, chops; venison, boar, and other game |
 | [references/seafood.md](references/seafood.md) | fish fillets and steaks, salmon, shrimp, scallops, lobster, shellfish |
 | [references/techniques.md](references/techniques.md) | direct vs indirect, reverse sear, the stall, wrapping, resting and holding, probe placement, wood, planning backwards from a serving time |
-| [references/grills/big-green-egg.md](references/grills/big-green-egg.md) | lighting, setups, vent settings, shutdown and safety on a Big Green Egg or other kamado, with and without a Smobot |
+| [references/grills/big-green-egg.md](references/grills/big-green-egg.md) | lighting, setups, vent settings, shutdown, and safety on a Big Green Egg or other kamado, with and without a Smobot |
 | [references/grills/README.md](references/grills/README.md) | any other grill: what carries over, and how to contribute a guide |
 
 ## Rules
@@ -44,9 +44,9 @@ it takes, and how to set up the fire.
   where people commonly eat below the USDA figure (medium-rare steak, lamb,
   salmon), give the temperature they asked for and note once that it is below
   the USDA minimum. Be firmer if they mention cooking for someone pregnant,
-  elderly, very young or immunocompromised.
+  elderly, very young, or immunocompromised.
 - **Tough cuts are done when tender, not at a number.** Brisket, pork butt,
-  short ribs and shoulder are safe long before they are edible. The target
+  short ribs, and shoulder are safe long before they are edible. The target
   range tells you when to start probing; "the probe slides in like butter" is
   the finish line.
 - **Account for carryover.** Food keeps cooking after it comes off: about
@@ -95,7 +95,7 @@ If the grill has a Smobot controller and `smobotctl` is available, use the
   food at its pull temperature, pit settled, or pit falling.
 - At the start of a long cook, start `smobotctl watch --log <file>` in the
   background. `smobotctl summary <file> --food1-target <pull temp>` then gives
-  pit stability, the food's rate of rise and a rough ETA whenever the user
+  pit stability, the food's rate of rise, and a rough ETA whenever the user
   asks how it is going. The ETA is a straight-line guess: unreliable until
   the stall is over.
 - **The stall is normal.** A brisket or butt sitting at 150-170°F (65-77°C)

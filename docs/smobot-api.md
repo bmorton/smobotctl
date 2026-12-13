@@ -42,7 +42,7 @@ The firmware's web server is the Sming framework for ESP8266, and its UI is
 plain jQuery. Having read all of its scripts (`index.js`, `wifi.js`,
 `settings.js`), **the list above is the whole local API**. There is nothing
 for: starting or stopping a cook, food probe alarms, ramp or timer programs,
-PID tuning, manual damper control, units, firmware version, device name or
+PID tuning, manual damper control, units, firmware version, device name, or
 serial.
 
 ### Status payload
@@ -101,7 +101,7 @@ The device's HTTP server can be slow and erratic: 0.6 to 17 seconds per
 response has been reported mid-cook, on firmware 4. Ours, inactive, answers in
 about 0.3 seconds every time, and sends `Connection: close` itself. Clients
 that work reliably use one request at a time, a new connection per request, a
-30 second timeout and one retry on timeout. smobotctl does the same, and
+30 second timeout, and one retry on timeout. smobotctl does the same, and
 retries reads only. The device's own UI polls once a second, so a 10-15 second
 poll is gentle by comparison.
 

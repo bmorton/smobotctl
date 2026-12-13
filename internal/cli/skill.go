@@ -32,7 +32,7 @@ func skillCommand() *cli.Command {
 		Usage: "print or install the guides for AI agents",
 		Description: "smobotctl ships its agent skills inside the binary, so they always match\n" +
 			"the installed version: `smobotctl` (driving this CLI) and `bbq-cooking`\n" +
-			"(temperatures, timing and fire management for the cook itself).",
+			"(temperatures, timing, and fire management for the cook itself).",
 		Action: groupAction,
 		Commands: []*cli.Command{
 			{

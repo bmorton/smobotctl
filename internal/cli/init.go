@@ -46,7 +46,7 @@ type initResult struct {
 func initCommand() *cli.Command {
 	return &cli.Command{
 		Name:      "init",
-		Usage:     "set up a directory to keep settings, recipes and cook records in, for work with an agent",
+		Usage:     "set up a directory to keep settings, recipes, and cook records in, for work with an agent",
 		ArgsUsage: "[dir]",
 		Description: "Writes a cooking repository into dir (default: the working directory):\n\n" +
 			"   smobotctl.yaml          the Smobot's address and unit, used by every command run\n" +

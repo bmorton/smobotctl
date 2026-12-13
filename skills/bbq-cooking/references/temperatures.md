@@ -15,7 +15,7 @@ away from bone and fat. °F first, °C in brackets.
 | Fish with fins | 145°F (63°C), or opaque and flaking | |
 | Shrimp, lobster, crab, scallops | flesh pearly and opaque | |
 | Clams, oysters, mussels | until the shells open | discard any that stay shut |
-| Venison, rabbit, wild boar, bear and other game | 160°F (71°C) | boar and bear carry trichinella: no exceptions |
+| Venison, rabbit, wild boar, bear, and other game | 160°F (71°C) | boar and bear carry trichinella: no exceptions |
 | Leftovers, casseroles | 165°F (74°C) | |
 
 Source: USDA FSIS safe minimum internal temperature chart,
@@ -36,7 +36,7 @@ outdoors).
 | Well done | 155°F+ (68°C+) | 160°F+ (71°C+) | no pink |
 
 Anything under 145°F (63°C) is below the USDA minimum for whole cuts of beef
-and lamb (160°F / 71°C for venison). Most steak, lamb and venison loin is
+and lamb (160°F / 71°C for venison). Most steak, lamb, and venison loin is
 eaten that way; say so once and move on. Large roasts carry
 over more than steaks: pull them at the low end.
 

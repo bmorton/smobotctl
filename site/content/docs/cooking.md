@@ -54,7 +54,7 @@ stall.
 ## Wait for something
 
 `wait` polls until a condition holds, prints the reading that satisfied
-it and exits 0, so that the next command can be the alert:
+it, and exits 0, so that the next command can be the alert:
 
 ```sh
 smobotctl wait --food1 203 --deadline 14h && say "brisket is ready to probe"
