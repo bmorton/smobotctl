@@ -73,6 +73,8 @@ poll the device and print a line per reading
 
 **--interval, -i**="": time between polls (default: 15s)
 
+**--log**="": also append each reading to this file as NDJSON
+
 **--max-failures**="": give up after this many consecutive failed polls (0 = never) (default: 5)
 
 ### help, h
@@ -108,6 +110,24 @@ block until the cook reaches a condition
 **--max-failures**="": give up after this many consecutive failed polls (0 = never) (default: 5)
 
 **--state**="": the controller is in this state: active or inactive
+
+### help, h
+
+Shows a list of commands or help for one command
+
+## summary
+
+summarize a cook from a log written by `watch --log`
+
+**--food1-target**="": estimate when food probe 1 reaches this temperature
+
+**--food2-target**="": estimate when food probe 2 reaches this temperature
+
+**--help, -h**: show help (default: false)
+
+**--tolerance**="": degrees from the setpoint that still count as in range (default: 15)
+
+**--window**="": how far back the rate of rise looks (default: 30m0s)
 
 ### help, h
 

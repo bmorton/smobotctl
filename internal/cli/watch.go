@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"os"
 	"time"
 
 	"github.com/urfave/cli/v3"
@@ -19,10 +20,13 @@ func watchCommand() *cli.Command {
 		Description: "Prints one reading per interval until interrupted or --count is reached.\n" +
 			"With -o json each line is one compact JSON object (NDJSON) with the same\n" +
 			"fields as `status`. A failed poll is reported on stderr and polling\n" +
-			"continues; --max-failures consecutive failures end the watch.",
+			"continues; --max-failures consecutive failures end the watch.\n\n" +
+			"--log also appends every reading to a file as NDJSON, whatever the\n" +
+			"output format, for `smobotctl summary` to read during or after the cook.",
 		Flags: []cli.Flag{
 			&cli.DurationFlag{Name: "interval", Aliases: []string{"i"}, Usage: "time between polls", Value: 15 * time.Second},
 			&cli.IntFlag{Name: "count", Aliases: []string{"n"}, Usage: "stop after this many readings (0 = until interrupted)"},
+			&cli.StringFlag{Name: "log", Usage: "also append each reading to this file as NDJSON"},
 			&cli.IntFlag{Name: "max-failures", Usage: "give up after this many consecutive failed polls (0 = never)", Value: 5},
 		},
 		Action: watch,
@@ -38,9 +42,12 @@ func watch(ctx context.Context, cmd *cli.Command) error {
 	if err != nil {
 		return err
 	}
+	logFile, closeLog, err := openLog(cmd.String("log"))
+	if err != nil {
+		return err
+	}
+	defer closeLog()
 	var (
-		out      = cmd.Root().Writer
-		errOut   = cmd.Root().ErrWriter
 		count    = cmd.Int("count")
 		maxFails = cmd.Int("max-failures")
 		seen     int
@@ -58,16 +65,12 @@ func watch(ctx context.Context, cmd *cli.Command) error {
 			if maxFails > 0 && failures >= maxFails {
 				return err
 			}
-			reportPollFailure(cmd, errOut, err)
+			reportPollFailure(cmd, cmd.Root().ErrWriter, err)
 		default:
 			failures = 0
 			seen++
-			if isJSON(cmd) {
-				if err := json.NewEncoder(out).Encode(st); err != nil {
-					return err
-				}
-			} else {
-				_, _ = fmt.Fprintln(out, watchLine(st))
+			if err := writeReading(cmd, logFile, st); err != nil {
+				return err
 			}
 			if count > 0 && seen >= count {
 				return nil
@@ -79,6 +82,33 @@ func watch(ctx context.Context, cmd *cli.Command) error {
 		case <-ticker.C:
 		}
 	}
+}
+
+// openLog opens the --log file for appending. With no path it returns a nil
+// writer and a no-op close.
+func openLog(path string) (io.Writer, func(), error) {
+	if path == "" {
+		return nil, func() {}, nil
+	}
+	f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	if err != nil {
+		return nil, nil, usageErrorf("--log: %v", err)
+	}
+	return f, func() { _ = f.Close() }, nil
+}
+
+// writeReading prints a reading and, when logging, appends it to the log.
+func writeReading(cmd *cli.Command, logFile io.Writer, st *smobot.Status) error {
+	if logFile != nil {
+		if err := json.NewEncoder(logFile).Encode(st); err != nil {
+			return fmt.Errorf("write log: %w", err)
+		}
+	}
+	if isJSON(cmd) {
+		return json.NewEncoder(cmd.Root().Writer).Encode(st)
+	}
+	_, err := fmt.Fprintln(cmd.Root().Writer, watchLine(st))
+	return err
 }
 
 func reportPollFailure(cmd *cli.Command, w io.Writer, err error) {

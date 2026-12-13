@@ -31,6 +31,9 @@ Core commands:
 - `smobotctl -o json status`: one reading (state, grill, setpoint, two food
   probes, damper, lid).
 - `smobotctl -o json watch --interval 30s`: NDJSON stream of readings.
+- `smobotctl watch --log cook.jsonl` then `smobotctl -o json summary
+  cook.jsonl --food1-target 203`: record a cook and summarize it (pit
+  stability, rate of rise, rough ETA) without touching the device.
 - `smobotctl -o json wait --food1 203 --deadline 14h`: block until a
   condition holds (food or pit temperature, pit settled, state, lid).
 - `smobotctl -o json setpoint set 225`: change the grill target; only works

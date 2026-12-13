@@ -70,9 +70,10 @@ What makes this more than a status reader. All local, no cloud.
   exit code. `--food1 203`, `--grill-within 10` (of setpoint), `--grill-below
   180` (fire dying), `--lid-open`, `--for 5m` (held that long). The agent
   pattern is "tell me when the brisket hits 203".
-- `log`: record readings to a JSONL or SQLite file for the length of a cook;
-  `history` and `summary` read it back: min/max, time in range, rate of rise,
-  and a rough ETA for a food probe to reach a target.
+- `watch --log` and `summary` (done): record readings to an NDJSON file for
+  the length of a cook and read it back: min/max, time in range, rate of rise,
+  and a rough ETA for a food probe to reach a target. Still open: an ETA that
+  understands the stall, and comparing against past cooks.
 - Alerts the device does not do locally: food probe targets, pit out of
   range, lid left open, device unreachable. Delivered by `--exec` hook first;
   ntfy/webhook if that proves too bare.
