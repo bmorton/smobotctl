@@ -15,7 +15,7 @@ permissions: {}
 jobs:
   zizmor:
     name: Run zizmor
-    runs-on: namespace-profile-smobotctl
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       actions: read

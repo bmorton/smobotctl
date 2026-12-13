@@ -14,7 +14,7 @@ permissions: {}
 jobs:
   title:
     name: PR title
-    runs-on: namespace-profile-smobotctl
+    runs-on: ubuntu-latest
     permissions:
       pull-requests: read
     steps:
