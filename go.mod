@@ -1,6 +1,6 @@
 module github.com/bmorton/smobotctl
 
-go 1.27.3
+go 1.27.5
 
 require (
 	github.com/urfave/cli-docs/v3 v3.2.0
