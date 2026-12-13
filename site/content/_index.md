@@ -48,7 +48,7 @@ setpoint on 192.168.1.50: 225°F -> 250°F (confirmed)
   {{< hextra/feature-card icon="wifi" title="Local, no account" subtitle="It talks to the Smobot on your own network. All it needs is the device's address, and `discover` finds that." link="docs/getting-started" >}}
   {{< hextra/feature-card icon="fire" title="Follow a cook" subtitle="A line per reading, a log of the whole cook, and a summary: how steady the pit was and how fast the food is rising." link="docs/cooking" >}}
   {{< hextra/feature-card icon="bell" title="Wait for done" subtitle="Block until the food reaches a temperature, the pit settles or the lid opens, then run whatever comes next." link="docs/cooking#wait-for-something" >}}
-  {{< hextra/feature-card icon="sparkles" title="Made for agents" subtitle="JSON from every command, exit codes that mean something, an MCP server, and guides that ship inside the binary." link="docs/agents" >}}
+  {{< hextra/feature-card icon="sparkles" title="Made for agents" subtitle="JSON from every command, an MCP server, and `init`: a repository of your settings, recipes and cooks for an agent to work in." link="docs/repository" >}}
   {{< hextra/feature-card icon="book-open" title="A cooking guide" subtitle="Pit and internal temperatures, timing, wrapping and resting, and how to light and run a Big Green Egg." link="docs/cooking-guide" >}}
   {{< hextra/feature-card icon="chart-bar" title="Metrics" subtitle="One poller for everything that wants a reading: Prometheus metrics, JSON status and a health check." link="docs/monitoring" >}}
 {{< /hextra/feature-grid >}}
@@ -115,17 +115,16 @@ Every command takes `-o json`. A reading the device is not reporting is `null`, 
 {{< /terminal >}}
 {{< /tab >}}
 {{< tab name="With an agent" >}}
-The same binary is an MCP server, and carries the guides an agent needs to use it and to cook by.
+`init` sets up a directory with your settings, the guides, your recipes and a record of every cook. Open an agent there and ask.
 
 {{< terminal title="claude" >}}
-<span class="p">$</span> <b>claude mcp add smobot -- smobotctl mcp</b>
-<span class="p">$</span> <b>smobotctl skill install</b>
-installed ~/.claude/skills/bbq-cooking
-installed ~/.claude/skills/smobotctl
+<span class="p">$</span> <b>smobotctl init ~/cooking && cd ~/cooking</b>   <i># settings, guides, recipes, cook records</i>
+<span class="p">$</span> <b>claude</b>
 
 <span class="p">></span> <b>How is the brisket doing, and when should I wrap it?</b>
-<i>  smobot: status
-  smobot: read_guide bbq-cooking references/beef.md</i>
+<i>  smobotctl -o json status
+  read .claude/skills/bbq-cooking/references/beef.md
+  read notes/preferences.md, cooks/2026-05-24-brisket/notes.md</i>
 {{< /terminal >}}
 {{< /tab >}}
 {{< /tabs >}}

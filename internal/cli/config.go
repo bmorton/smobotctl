@@ -26,7 +26,10 @@ func configCommand() *cli.Command {
 		Action: groupAction,
 		Description: "The config file holds named devices, which one is the default, and the\n" +
 			"temperature unit each is set to. It is optional: --host or SMOBOT_HOST is enough to use\n" +
-			"every other command.",
+			"every other command.\n\n" +
+			"A file named smobotctl.yaml in the working directory, or in a directory above it, is\n" +
+			"used in place of the user's config, so a repository of cooking notes can carry its own\n" +
+			"settings (see `smobotctl init`). `config path` prints the file in effect.",
 		Commands: []*cli.Command{
 			{
 				Name:    "list",

@@ -108,8 +108,9 @@ func New(build Build, stdout, stderr io.Writer) *cli.Command {
 				Sources: cli.EnvVars("SMOBOT_DEVICE"),
 			},
 			&cli.StringFlag{
-				Name:    flagConfig,
-				Usage:   "path to the config file (default: the user config dir, see `config path`)",
+				Name: flagConfig,
+				Usage: "path to the config file (default: smobotctl.yaml here or in a directory above,\n" +
+					"else the user config dir; see `config path`)",
 				Sources: cli.EnvVars("SMOBOTCTL_CONFIG"),
 			},
 			&cli.StringFlag{
@@ -155,6 +156,7 @@ func New(build Build, stdout, stderr io.Writer) *cli.Command {
 			discoverCommand(),
 			wifiCommand(),
 			configCommand(),
+			initCommand(),
 			rawCommand(),
 			simulateCommand(),
 			skillCommand(),

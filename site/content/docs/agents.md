@@ -1,7 +1,7 @@
 ---
 title: Agents and scripts
 description: "Drive smobotctl from a script or an AI agent: JSON output, exit codes, the skills that ship in the binary, and the MCP server."
-weight: 3
+weight: 4
 ---
 
 smobotctl is meant to be as dependable for a program as it is pleasant

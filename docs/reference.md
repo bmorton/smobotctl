@@ -34,7 +34,8 @@ smobotctl [GLOBAL OPTIONS] [command [COMMAND OPTIONS]] [ARGUMENTS...]
 
 # GLOBAL OPTIONS
 
-**--config**="": path to the config file (default: the user config dir, see `config path`)
+**--config**="": path to the config file (default: smobotctl.yaml here or in a directory above,
+else the user config dir; see `config path`)
 
 **--device, -d**="": name of a device saved in the config file
 
@@ -264,6 +265,22 @@ set the unit assumed for devices that do not record their own
 #### help, h
 
 Shows a list of commands or help for one command
+
+### help, h
+
+Shows a list of commands or help for one command
+
+## init
+
+set up a directory to keep settings, recipes and cook records in, for work with an agent
+
+**--force**: replace files that exist (never smobotctl.yaml) (default: false)
+
+**--help, -h**: show help (default: false)
+
+**--name**="": name to save the --host device under (default: grill)
+
+**--no-skills**: do not write the guides to .claude/skills (default: false)
 
 ### help, h
 

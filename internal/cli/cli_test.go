@@ -714,3 +714,75 @@ func TestServeFailsFast(t *testing.T) {
 		t.Errorf("serve against a dead host: exit %d, want %d", res.code, ExitUnreachable)
 	}
 }
+
+// init writes a repository whose smobotctl.yaml is then the config for
+// commands run anywhere inside it, and running it again changes nothing the
+// user owns.
+func TestInitAndProjectConfig(t *testing.T) {
+	dev := smobottest.New(t)
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	repo := filepath.Join(t.TempDir(), "cooking")
+
+	res := run(t, "", "-o", "json", "--host", dev.Host(), "init", repo)
+	if res.code != ExitOK {
+		t.Fatalf("init: exit %d: %s", res.code, res.stderr)
+	}
+	out := decode(t, res.stdout)
+	if n := len(out["created"].([]any)); n != len(projectFiles)+1 {
+		t.Errorf("init created %d files, want %d: %s", n, len(projectFiles)+1, res.stdout)
+	}
+	for _, f := range []string{
+		"smobotctl.yaml", "AGENTS.md", "CLAUDE.md", ".mcp.json", "notes/preferences.md",
+		"recipes/README.md", "cooks/README.md",
+		".claude/skills/smobotctl/SKILL.md", ".claude/skills/bbq-cooking/references/beef.md",
+	} {
+		if _, err := os.Stat(filepath.Join(repo, filepath.FromSlash(f))); err != nil {
+			t.Errorf("init did not write %s: %v", f, err)
+		}
+	}
+
+	// From a directory below the repository, with no --host and no user config.
+	deep := filepath.Join(repo, "cooks", "2026-07-04-brisket")
+	if err := os.MkdirAll(deep, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(deep)
+	if res := run(t, "", "setpoint", "get"); res.code != ExitOK || strings.TrimSpace(res.stdout) != "250°F" {
+		t.Errorf("setpoint get in the repository: exit %d, %q, %s", res.code, res.stdout, res.stderr)
+	}
+	res = run(t, "", "config", "path")
+	if got, want := strings.TrimSpace(res.stdout), filepath.Join(repo, "smobotctl.yaml"); !sameFile(got, want) {
+		t.Errorf("config path = %q, want %q", got, want)
+	}
+	// watch --log creates the cook's directory.
+	if res := run(t, "", "watch", "-n", "1", "--log", "new/log.jsonl"); res.code != ExitOK {
+		t.Errorf("watch --log into a new directory: exit %d: %s", res.code, res.stderr)
+	}
+	// An explicit --config still wins.
+	if res := run(t, tempConfig(t), "status"); res.code != ExitNoDevice {
+		t.Errorf("status with an empty explicit config: exit %d, want %d", res.code, ExitNoDevice)
+	}
+
+	// A second run keeps the user's edits.
+	notes := filepath.Join(repo, "notes", "preferences.md")
+	if err := os.WriteFile(notes, []byte("medium rare\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	res = run(t, "", "-o", "json", "init", repo)
+	if res.code != ExitOK {
+		t.Fatalf("second init: exit %d: %s", res.code, res.stderr)
+	}
+	if n := len(decode(t, res.stdout)["created"].([]any)); n != 0 {
+		t.Errorf("second init created %d files: %s", n, res.stdout)
+	}
+	if data, _ := os.ReadFile(notes); string(data) != "medium rare\n" {
+		t.Errorf("second init replaced notes/preferences.md: %q", data)
+	}
+}
+
+func sameFile(a, b string) bool {
+	ra, errA := filepath.EvalSymlinks(a)
+	rb, errB := filepath.EvalSymlinks(b)
+	return errA == nil && errB == nil && ra == rb
+}

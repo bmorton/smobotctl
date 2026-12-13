@@ -21,9 +21,16 @@ func configPath(cmd *cli.Command) (string, error) {
 	return configPathOr(cmd.String(flagConfig))
 }
 
+// configPathOr resolves the config file: the one named, else the nearest
+// smobotctl.yaml in the working directory or above it, else the user's.
 func configPathOr(path string) (string, error) {
 	if path != "" {
 		return path, nil
+	}
+	if wd, err := os.Getwd(); err == nil {
+		if project, ok := config.FindProject(wd); ok {
+			return project, nil
+		}
 	}
 	return config.DefaultPath()
 }
