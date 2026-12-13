@@ -58,6 +58,9 @@ Core commands:
 - `smobotctl simulate [--speed 60]`: a simulated device on 127.0.0.1:8266 for
   trying commands without a grill.
 
+Setting smobotctl up for someone (installing it, finding their device, and
+creating a cooking repository)? Follow https://smobotctl.bmorton.dev/setup.md.
+
 ## Docs
 
 - [Agent skill](skills/smobotctl/SKILL.md): the complete guide, with output

@@ -51,6 +51,7 @@ HUGO ?= hugo
 
 .PHONY: site
 site: ## Build the website into site/public (requires Hugo extended).
+	sh -n site/static/install.sh
 	cp llms.txt site/static/llms.txt
 	cd site && "$(HUGO)" --minify
 

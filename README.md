@@ -31,8 +31,21 @@ setpoint on 192.168.1.50: 225°F -> 250°F (confirmed)
 ## Install
 
 ```sh
+curl -fsSL https://smobotctl.bmorton.dev/install.sh | sh    # Linux and macOS, into ~/.local/bin
 go install github.com/bmorton/smobotctl/cmd/smobotctl@latest
 ```
+
+Or have an AI agent do the whole setup. Paste this into Claude Code or
+another agent that can run commands:
+
+```text
+Set up smobotctl and a cooking repository for me by following the
+instructions at https://smobotctl.bmorton.dev/setup.md. Do both parts.
+Put the repository in ~/cooking.
+```
+
+[What it will do, and prompts for only the tool or only the
+repository](https://smobotctl.bmorton.dev/docs/agent-setup/).
 
 Or build from a checkout with `make build` (binary in `bin/`). Release
 binaries for Linux, macOS, and Windows are attached to each

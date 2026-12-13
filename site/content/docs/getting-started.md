@@ -7,18 +7,35 @@ weight: 1
 This takes you from nothing to a reading from your Smobot. It needs the
 Smobot to be on your Wi-Fi, and a computer on a network that can reach it.
 
+{{< callout type="info" >}}
+Would you rather an AI agent did this for you?
+[Give it one prompt](../agent-setup).
+{{< /callout >}}
+
 ## 1. Install
 
-With Go:
+{{< tabs >}}
+{{< tab name="Linux and macOS" selected=true >}}
+```sh
+curl -fsSL https://smobotctl.bmorton.dev/install.sh | sh
+```
 
+[The script](/install.sh) downloads the latest release, checks it against
+the release's checksums, and puts `smobotctl` in `~/.local/bin`. It does
+not use `sudo`.
+{{< /tab >}}
+{{< tab name="With Go" >}}
 ```sh
 go install github.com/bmorton/smobotctl/cmd/smobotctl@latest
 ```
-
-Or download a binary for Linux, macOS, or Windows from the
+{{< /tab >}}
+{{< tab name="By hand" >}}
+Download a binary for Linux, macOS, or Windows from the
 [latest release](https://github.com/bmorton/smobotctl/releases/latest),
 unpack it, and put `smobotctl` somewhere on your `PATH`. Each release
 comes with checksums, a signature, and build provenance.
+{{< /tab >}}
+{{< /tabs >}}
 
 ```sh
 smobotctl version

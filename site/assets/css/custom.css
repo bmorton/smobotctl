@@ -50,3 +50,9 @@
   .smo-tabs .hextra-scrollbar > div { width: auto; flex-wrap: wrap; }
 }
 .smo-note { margin-top: 4rem; font-size: 0.875rem; opacity: 0.7; max-width: 48rem; }
+
+/* The prompt to paste, on the home page. */
+.smo-prompt { min-width: 0; width: 100%; max-width: 48rem; }
+.smo-prompt pre { white-space: pre-wrap; }
+.smo-prompt p { margin-top: 0.75rem; font-size: 0.9375rem; }
+.smo-prompt p a { font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
