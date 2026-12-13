@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"io"
 	"io/fs"
+	"net"
 	"net/netip"
 	"os"
 	"path"
@@ -441,5 +443,63 @@ func TestUnknownCommand(t *testing.T) {
 	}
 	if res := run(t, tempConfig(t), "setpoint"); res.code != ExitOK || !strings.Contains(res.stdout, "get") {
 		t.Errorf("bare group: exit %d, %q", res.code, res.stdout)
+	}
+}
+
+// freePort returns a loopback address nothing is listening on.
+func freePort(t *testing.T) string {
+	t.Helper()
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = ln.Close() }()
+	return ln.Addr().String()
+}
+
+// startSimulator runs `smobotctl simulate` in the background until the test
+// ends and returns its address once it is serving.
+func startSimulator(t *testing.T, args ...string) string {
+	t.Helper()
+	addr := freePort(t)
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan int, 1)
+	go func() {
+		all := append([]string{"smobotctl", "simulate", "--listen", addr}, args...)
+		done <- Run(ctx, all, io.Discard, io.Discard, Build{})
+	}()
+	t.Cleanup(func() {
+		cancel()
+		if code := <-done; code != ExitOK {
+			t.Errorf("simulate exited %d", code)
+		}
+	})
+	for range 100 {
+		if conn, err := net.Dial("tcp", addr); err == nil {
+			_ = conn.Close()
+			return addr
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	t.Fatal("simulator did not start")
+	return ""
+}
+
+func TestSimulate(t *testing.T) {
+	addr := startSimulator(t, "--food1", "40")
+	cfg := tempConfig(t)
+
+	res := run(t, cfg, "--host", addr, "-o", "json", "status")
+	got := decode(t, res.stdout)
+	if res.code != ExitOK || got["state"] != "active" || got["setpoint"] != 250.0 || got["food2_temp"] != nil {
+		t.Fatalf("status against the simulator: exit %d, %s %s", res.code, res.stdout, res.stderr)
+	}
+	if res := run(t, cfg, "--host", addr, "setpoint", "set", "275"); res.code != ExitOK {
+		t.Errorf("setpoint against the simulator: exit %d: %s", res.code, res.stderr)
+	}
+
+	idle := startSimulator(t, "--inactive")
+	if res := run(t, cfg, "--host", idle, "setpoint", "set", "275"); res.code != ExitRejected {
+		t.Errorf("setpoint against an inactive simulator: exit %d, want %d", res.code, ExitRejected)
 	}
 }

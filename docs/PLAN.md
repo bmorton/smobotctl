@@ -76,8 +76,8 @@ What makes this more than a status reader. All local, no cloud.
 - Alerts the device does not do locally: food probe targets, pit out of
   range, lid left open, device unreachable. Delivered by `--exec` hook first;
   ntfy/webhook if that proves too bare.
-- `simulate`: serve the fake device on a port, with a scripted cook, so agents
-  and people can try commands and build automations without lighting a fire.
+- `simulate` (done): a simulated device with a cook model, so agents and
+  people can try commands and build automations without lighting a fire.
 - `wifi`: the network the device is on and its signal strength, from
   `/ajax/get-networks` (read-only; never the join or rescan calls).
 

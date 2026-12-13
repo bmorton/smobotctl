@@ -131,6 +131,20 @@ What to know:
 - A bare number is in the device's unit. Add `f` or `c` when the user gave you
   a unit, so a mismatch is converted rather than sent raw.
 
+## Practising without a grill
+
+`smobotctl simulate` serves a simulated Smobot with a running cook, with the
+real device's quirks. Use it to try a command or test an automation before
+pointing it at a live fire; never mistake its readings for the user's grill.
+
+```sh
+smobotctl simulate --speed 60 --food1 40 &          # an hour of cook per minute
+smobotctl --host 127.0.0.1:8266 -o json status
+```
+
+`--inactive` starts it with no cook running, which is how to see the
+`inactive` refusal. It runs until killed.
+
 ## What it cannot do
 
 Not available on the device's local API, so not in smobotctl: starting or

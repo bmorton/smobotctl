@@ -219,6 +219,32 @@ send a request to the device's /ajax/ API and print the response body
 
 Shows a list of commands or help for one command
 
+## simulate
+
+run a simulated Smobot to try commands against
+
+**--ambient**="": starting pit temperature (default: 70)
+
+**--food1**="": starting food probe 1 temperature (unplugged if not set) (default: 0)
+
+**--food2**="": starting food probe 2 temperature (unplugged if not set) (default: 0)
+
+**--help, -h**: show help (default: false)
+
+**--inactive**: start with no cook running, like a device not on a grill (default: false)
+
+**--latency**="": delay every response, to imitate the device's slow server (default: 0s)
+
+**--listen**="": address to serve on (default: 127.0.0.1:8266)
+
+**--setpoint**="": starting setpoint (default: 250)
+
+**--speed**="": simulated seconds per real second (60 = an hour per minute) (default: 1)
+
+### help, h
+
+Shows a list of commands or help for one command
+
 ## skill
 
 print or install the guides for AI agents

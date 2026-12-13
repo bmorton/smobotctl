@@ -19,7 +19,8 @@ Looking for how to *use* the CLI as an agent? That is
 | `internal/cli` | the [urfave/cli v3](https://cli.urfave.org/) command tree, output, exit codes |
 | `internal/smobot` | client for the device's local HTTP API and status normalization |
 | `internal/config` | the YAML config file (saved devices, units) |
-| `internal/smobottest` | a fake device for tests |
+| `internal/smobottest` | a fake device with a fixed payload, for tests |
+| `internal/sim` | the simulated device behind `smobotctl simulate`: same API, with a cook model |
 | `skills/smobotctl/SKILL.md`, `llms.txt` | agent-facing usage docs for the CLI, embedded in the binary by `assets.go` |
 | `skills/bbq-cooking/` | agent skill for the cooking itself: temperatures, timing, grill guides. Embedded too |
 | `docs/reference.md` | generated command reference (`make docs`) |
