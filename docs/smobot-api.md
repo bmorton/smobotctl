@@ -1,13 +1,16 @@
 # Smobot API notes
 
 Smobot publishes no API documentation. This is what smobotctl relies on, where
-each fact comes from, and how sure we are. Nothing here has been confirmed on
-our own hardware yet (see [PLAN.md](./PLAN.md), phase 2); when a real device
-disagrees with this page, the device wins and this page gets fixed.
+each fact comes from, and how sure we are. When a real device disagrees with
+this page, the device wins and this page gets fixed.
 
-Confidence: **seen** = present in working third-party client code or vendor
-material; **inferred** = somebody's interpretation; **unknown** = nobody has
-worked it out.
+Confidence: **verified** = observed on our own Smobot (2026-12-13, inactive,
+not attached to a grill; reads only); **seen** = present in working
+third-party client code or vendor material; **inferred** = somebody's
+interpretation; **unknown** = nobody has worked it out.
+
+Still unverified on our hardware: everything about an active cook, and the
+setpoint write.
 
 ## Local API
 
@@ -16,15 +19,28 @@ write.
 
 | Method | Path | Request | Response | Confidence |
 |---|---|---|---|---|
-| GET | `/ajax/smobot` | none | status JSON, below | seen |
-| POST | `/ajax/setgrillset` | form-encoded `setpoint=<int>` | plain text `OK` | seen |
-| GET | `/` | none | the device's own web UI (temps, setpoint, Wi-Fi tab) | seen; the requests behind the Wi-Fi tab are unknown |
+| GET | `/ajax/smobot` | none | status JSON, below | verified |
+| POST | `/ajax/setgrillset` | form-encoded `setpoint=<int>` | plain text `OK` | request verified in the device's own `index.js`; behavior seen |
+| POST | `/ajax/get-networks` | form `reconnect=false` | `{"status","connected","network":"<ssid>","available":[{"id","title","signal","encryption"}]}`: the joined network and the last Wi-Fi scan | verified |
+| POST | `/ajax/getConstants` | empty | `200`, `application/json`, empty body while inactive. Feeds a "SmoBoT Constants" list on the hidden settings page | verified (empty); content unknown |
+| POST | `/ajax/connect` | form `network`, `password` | `{"connected","status","error"}` | in the device's `wifi.js`; **never called** |
 
-These are the only two endpoints any known client uses. Nothing has been found
+Pages: `/` (status and setpoint), `/wifi` (scan and join), `/ipconfig` (DHCP or
+static IP, netmask, gateway; commented out of the menu but served), `/update`
+(firmware).
+
+**Do not touch:** `/ajax/connect` and `get-networks` with `reconnect=true`
+re-join or re-scan Wi-Fi; a POST to `/ipconfig` changes the device's address;
+`/update` is a firmware updater and has not even been fetched, since on this
+framework a request alone may start an update. Any of these can take the
+device off the network until someone walks to it.
+
+The firmware's web server is the Sming framework for ESP8266, and its UI is
+plain jQuery. Having read all of its scripts (`index.js`, `wifi.js`,
+`settings.js`), **the list above is the whole local API**. There is nothing
 for: starting or stopping a cook, food probe alarms, ramp or timer programs,
 PID tuning, manual damper control, units, firmware version, device name or
-serial, Wi-Fi setup. The device's web UI is the place to look for more:
-`curl http://<device>/` and read its JavaScript.
+serial.
 
 ### Status payload
 
@@ -33,11 +49,12 @@ serial, Wi-Fi setup. The device's web UI is the place to look for more:
  "dpr":30,"ld":0,"set":225,"ds":1,"sot":1,"kp":80,"ki":60,"kd":100,"flg":67}
 ```
 
-Inactive (powered on, no cook running):
+Inactive (powered on, no cook running), from our device with no probes
+plugged in:
 
 ```json
-{"time":"00:00:00","grl":22,"fd1":999,"fd2":999,"err":999,"p":999,"i":999,"d":999,
- "dpr":999,"ld":1,"set":220,"ds":0,"sot":0,"kp":110,"ki":50,"kd":100,"flg":0}
+{"time":"00:00:00","grl":999,"fd1":999,"fd2":999,"err":999,"p":999,"i":999,"d":999,
+ "dpr":999,"ld":1,"set":250,"ds":0,"sot":0,"kp":110,"ki":50,"kd":100,"flg":0}
 ```
 
 | Field | smobotctl name | Meaning | Confidence |
@@ -48,7 +65,7 @@ Inactive (powered on, no cook running):
 | `ds` | `state` | 1 = active (controlling), 0 = inactive | inferred, consistent across samples |
 | `err` | `control_error` | `set - grl`; the PID error term, not a fault code | seen |
 | `dpr` | `damper_percent` | damper opening, 0-100 | seen |
-| `ld` | `lid_open` | lid-open detection, 1/0. Reads 1 in an inactive sample, so smobotctl reports it only while active. One client also reads a `LID` key | inferred |
+| `ld` | `lid_open` | lid-open detection, 1/0. Reads 1 while inactive (verified), so smobotctl reports it only while active. The device's own UI looks for a `LID` key that the payload does not have, so its "LID OPEN" banner never shows | inferred |
 | `p`, `i`, `d` | `pid.p`, `pid.i`, `pid.d` | live PID term outputs; scaling unknown. (One integration labels `d` "damper mode"; the PID reading fits the samples better.) | inferred |
 | `kp`, `ki`, `kd` | `pid.kp`, `pid.ki`, `pid.kd` | PID gains; scaling unknown | inferred |
 | `time` | `cook_time` | `HH:MM:SS` device timer. `00:00:00` in every sample, including mid-cook | format seen; meaning unknown |
@@ -68,18 +85,22 @@ Inactive (powered on, no cook running):
 - The response is `OK` no matter what: also when the value was out of range
   and coerced, and when the write was ignored.
 - Writes are only honored while active (`ds=1`).
-- The device's own UI offers 100-800 in steps of 5, apparently regardless of
-  unit. One client clamps to 180-600 to match the physical controls.
+- The device's own UI offers 100-800 in steps of 5 (verified: the input is
+  `min="100" max="800" step="5"`, with no unit handling). One client clamps to
+  180-600 to match the physical controls.
 
 Hence `smobotctl setpoint set`: refuse while inactive, send, then read the
 status back and compare.
 
 ### Transport
 
-The device's HTTP server is slow and erratic: 0.6 to 17 seconds per response
-has been observed, on firmware 4. Clients that work reliably use one request
-at a time, a new connection per request (no keep-alive), a 30 second timeout
-and one retry on timeout. smobotctl does the same, and retries reads only.
+The device's HTTP server can be slow and erratic: 0.6 to 17 seconds per
+response has been reported mid-cook, on firmware 4. Ours, inactive, answers in
+about 0.3 seconds every time, and sends `Connection: close` itself. Clients
+that work reliably use one request at a time, a new connection per request, a
+30 second timeout and one retry on timeout. smobotctl does the same, and
+retries reads only. The device's own UI polls once a second, so a 10-15 second
+poll is gentle by comparison.
 
 ### Discovery
 

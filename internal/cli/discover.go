@@ -31,10 +31,11 @@ func discoverCommand() *cli.Command {
 		Name:  "discover",
 		Usage: "scan the local network for Smobots",
 		Description: "Looks for a web server at every address on the local subnets, asks each\n" +
-			"one for a Smobot status payload, and lists the ones that answer. By default it scans the /24 around each of\n" +
-			"this machine's private IPv4 addresses; use --subnet when the Smobot is on\n" +
-			"another network (an IoT VLAN, say). Finding nothing is not an error: the\n" +
-			"result is an empty list and exit 0.",
+			"one for a Smobot status payload, and lists the ones that answer. By\n" +
+			"default it scans the network of each of this machine's private IPv4\n" +
+			"addresses; use --subnet when the Smobot is on another network (an IoT\n" +
+			"VLAN, say). Finding nothing is not an error: the result is an empty list\n" +
+			"and exit 0.",
 		Flags: []cli.Flag{
 			&cli.StringSliceFlag{Name: "subnet", Usage: "CIDR to scan instead of the local subnets (repeatable)"},
 			&cli.DurationFlag{
@@ -87,8 +88,8 @@ func discover(ctx context.Context, cmd *cli.Command) error {
 	})
 }
 
-// scanPrefixes returns the subnets to scan: the given CIDRs, or the /24
-// around each private IPv4 address of this machine.
+// scanPrefixes returns the subnets to scan: the given CIDRs, or the network
+// of each private IPv4 address of this machine.
 func scanPrefixes(cidrs []string) ([]netip.Prefix, error) {
 	var out []netip.Prefix
 	for _, c := range cidrs {
@@ -119,7 +120,12 @@ func scanPrefixes(cidrs []string) ([]netip.Prefix, error) {
 			continue
 		}
 		ones, _ := ipnet.Mask.Size()
-		p := netip.PrefixFrom(addr, max(ones, 24)).Masked()
+		// Scan the whole network up to a /22; on anything larger, just the
+		// /24 this machine is in.
+		if ones < 22 {
+			ones = 24
+		}
+		p := netip.PrefixFrom(addr, ones).Masked()
 		if !seen[p] {
 			seen[p] = true
 			out = append(out, p)
