@@ -37,7 +37,7 @@ In order of precedence: `--host <ip>` (or `SMOBOT_HOST`), `--device <name>`
 (or `SMOBOT_DEVICE`) for a saved device, then the default saved device.
 
 ```sh
-smobotctl -o json discover                 # scan the local /24s for Smobots
+smobotctl -o json discover                 # scan the local networks for Smobots
 smobotctl -o json discover --save          # ...and save what is found
 smobotctl -o json discover --subnet 10.0.30.0/24   # device on another VLAN
 smobotctl config add patio 192.168.1.50    # save by hand

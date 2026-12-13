@@ -6,8 +6,9 @@ no login, just the device's IP address.
 
 Built to be pleasant at a terminal and dependable when an AI agent is driving.
 
-> **Status: pre-1.0 and not yet proven on hardware.** The Smobot's API is
-> undocumented; smobotctl is built from other people's working clients
+> **Status: pre-1.0.** Reading works on real hardware; changing the setpoint
+> has not been tried on a live cook yet. The Smobot's API is undocumented, so
+> smobotctl is built from the device's own web UI and other people's clients
 > ([what we know and how sure we are](docs/smobot-api.md)).
 
 ```console

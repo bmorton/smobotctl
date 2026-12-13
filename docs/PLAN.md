@@ -4,7 +4,8 @@ The goal: a solid CLI for the Smobot that a person can use at the grill and an
 AI agent can drive unattended, working from the local network wherever
 possible.
 
-Status: phases 0 and 1 are built. Phase 2 is next and needs a real device.
+Status: phases 0 and 1 are built. Phase 2 is under way: the read side is
+verified on a real device; the rest needs a lit grill.
 
 ## Phase 0: project scaffold (done)
 
@@ -40,18 +41,21 @@ change-detection to skip suites (the whole CI run is a couple of minutes).
 
 ## Phase 2: prove it on hardware, ship 0.1.0
 
-Everything in [smobot-api.md](./smobot-api.md) is second-hand. Before a
-release:
+Done, against an inactive device (2026-12-13): `status` and `raw` work; the
+device's web UI and scripts have been read end to end, and they show the local
+API is just status, setpoint and Wi-Fi setup (see
+[smobot-api.md](./smobot-api.md)). So there is nothing more to wrap natively,
+and phase 3 is the way to add features.
 
-1. Run `status`, `watch` and `discover` against a real Smobot, inactive and
-   mid-cook; save the raw payloads as test fixtures.
+Still to do, during a cook:
+
+1. Run `status` and `watch` mid-cook; save the raw payloads as test fixtures.
+   Run `discover` from a machine on the same network.
 2. Try `setpoint set` mid-cook: a normal value, a non-multiple of 5, an
    out-of-range value. Confirm the read-back logic and timing.
 3. Measure response latency; tune the default watch interval and verify
    timings.
-4. Pull the device's web UI (`curl http://<ip>/` and its scripts) and read it
-   for `/ajax/*` endpoints nobody has documented. This decides how much of
-   phase 3 can be native.
+4. See whether `/ajax/getConstants` returns anything while active.
 5. Settle the open fields: `time`, `sot`, `flg`, `ld` while inactive, and
    whether the 100-800 range holds on a Celsius unit.
 6. Merge the first release PR; check the binaries, signature and provenance.
@@ -72,7 +76,8 @@ What makes this more than a status reader. All local, no cloud.
   ntfy/webhook if that proves too bare.
 - `simulate`: serve the fake device on a port, with a scripted cook, so agents
   and people can try commands and build automations without lighting a fire.
-- Anything phase 2 turns up in the device UI (Wi-Fi info, firmware version).
+- `wifi`: the network the device is on and its signal strength, from
+  `/ajax/get-networks` (read-only; never the join or rescan calls).
 
 ## Phase 4: reach
 
