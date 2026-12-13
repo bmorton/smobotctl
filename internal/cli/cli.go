@@ -29,6 +29,7 @@ const (
 	ExitUnreachable = 3 // the device did not answer
 	ExitNoDevice    = 4 // no device selected, or the config is unusable
 	ExitRejected    = 5 // the device answered but refused, or did not apply a change
+	ExitDeadline    = 6 // `wait --deadline` passed before the condition held
 	ExitInterrupted = 130
 )
 
@@ -148,6 +149,7 @@ func New(build Build, stdout, stderr io.Writer) *cli.Command {
 		Commands: []*cli.Command{
 			statusCommand(),
 			watchCommand(),
+			waitCommand(),
 			setpointCommand(),
 			discoverCommand(),
 			configCommand(),

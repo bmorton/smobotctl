@@ -79,6 +79,40 @@ poll the device and print a line per reading
 
 Shows a list of commands or help for one command
 
+## wait
+
+block until the cook reaches a condition
+
+**--any**: finish when any one condition holds, instead of all (default: false)
+
+**--deadline**="": give up after this long and exit 6 (0 = wait forever) (default: 0s)
+
+**--food1**="": food probe 1 is at or above this temperature
+
+**--food2**="": food probe 2 is at or above this temperature
+
+**--for**="": the conditions must hold continuously for this long (default: 0s)
+
+**--grill-above**="": the pit is at or above this temperature
+
+**--grill-below**="": the pit is at or below this temperature
+
+**--grill-within**="": the pit is within this many degrees of the setpoint (default: 0)
+
+**--help, -h**: show help (default: false)
+
+**--interval, -i**="": time between polls (default: 15s)
+
+**--lid-open**: the controller reports the lid open (default: false)
+
+**--max-failures**="": give up after this many consecutive failed polls (0 = never) (default: 5)
+
+**--state**="": the controller is in this state: active or inactive
+
+### help, h
+
+Shows a list of commands or help for one command
+
 ## setpoint
 
 read or change the grill target temperature

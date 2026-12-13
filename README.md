@@ -61,6 +61,7 @@ The Smobot's own menu shows its IP address once it has joined your Wi-Fi.
 |---|---|
 | `smobotctl status` | one reading: grill, setpoint, food probes, damper, lid |
 | `smobotctl watch [-i 30s] [-n 10]` | a line per reading until interrupted |
+| `smobotctl wait --food1 203 [--deadline 14h]` | block until a condition holds, then exit |
 | `smobotctl setpoint get` | the current target |
 | `smobotctl setpoint set 225` | change the target (`225f` and `107c` also work) |
 | `smobotctl discover [--save] [--subnet CIDR]` | find Smobots on the network |
@@ -109,8 +110,10 @@ exit code says what kind of failure it was:
 | 3 | device unreachable |
 | 4 | no device selected, or unusable config |
 | 5 | the device refused or did not apply a change |
+| 6 | a `wait` deadline passed before its condition held |
 
 ```sh
+smobotctl wait --food1 203 --deadline 14h && say "brisket is ready to probe"
 smobotctl -o json status | jq .grill_temp
 smobotctl -o json watch -i 30s | jq --unbuffered -c '{t: .timestamp, grill: .grill_temp, food: .food1_temp}'
 ```
@@ -165,7 +168,7 @@ devices:
 
 The device's local API has no way to start or stop a cook, set food probe
 alarms, run ramp programs, tune the PID or show history, so neither does
-smobotctl. Local alerts, logging and a `wait` command are next on the
+smobotctl. Local logging and alerts are next on the
 [roadmap](docs/PLAN.md), which also covers what the mySMOBOT cloud API would
 add and why it is not used so far.
 

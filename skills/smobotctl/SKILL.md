@@ -20,7 +20,8 @@ cut is done, how to set up the fire), use the `bbq-cooking` skill:
    `{"error":{"code","message","hint"}}`.
 2. **Check the exit code.** `0` ok, `1` other error, `2` bad usage,
    `3` device unreachable, `4` no device selected or bad config,
-   `5` the device refused or did not apply a change.
+   `5` the device refused or did not apply a change, `6` a `wait` deadline
+   passed.
 3. **The device is slow.** One request can take up to ~17 seconds. The default
    `--timeout` is 30s. Do not lower it, do not run commands against the same
    device in parallel, and do not poll faster than every 10 seconds.
@@ -96,13 +97,42 @@ smobotctl -o json watch --interval 30s --count 10  # stop after 10 readings
 
 Each stdout line is one compact status object. A failed poll writes an error
 object to stderr and polling continues; after `--max-failures` (default 5)
-consecutive failures it exits `3`. To wait for a condition, read lines until it
-holds, for example food probe 1 reaching 203:
+consecutive failures it exits `3`.
+
+## Waiting for something to happen
+
+`wait` blocks until a condition holds, then prints the reading that satisfied
+it and exits `0`. Prefer it to a polling loop of your own.
 
 ```sh
-smobotctl -o json watch --interval 30s |
-  jq --unbuffered -e 'select(.food1_temp != null and .food1_temp >= 203)' | head -n1
+smobotctl -o json wait --food1 203 --deadline 14h      # ready to probe for tenderness
+smobotctl -o json wait --grill-within 10 --for 10m --deadline 1h   # pit settled at setpoint
+smobotctl -o json wait --any --food1 203 --grill-below 200 --deadline 14h  # done, or fire dying
 ```
+
+```json
+{"met": true, "elapsed_seconds": 5412,
+ "conditions": [{"condition": "food1 >= 203°F", "met": true}],
+ "status": {"...": "the same object as `status`"}}
+```
+
+| Flag | Holds when |
+|---|---|
+| `--food1 T`, `--food2 T` | that probe reads at or above T |
+| `--grill-above T`, `--grill-below T` | the pit is at or above / at or below T |
+| `--grill-within N` | the pit is within N degrees of the setpoint |
+| `--state active\|inactive` | the controller is in that state |
+| `--lid-open` | the lid is reported open |
+
+- All conditions must hold, unless `--any`.
+- `--for 10m` requires them to hold continuously that long: use it to ignore
+  a blip.
+- **Always pass `--deadline`.** A `null` reading never satisfies a condition,
+  so waiting on an unplugged probe would never return. At the deadline it
+  exits `6` with code `deadline`; stdout still has the last reading, with
+  `met: false`. With `--any`, check `conditions` to see which one fired.
+- Run it in the background if you have other work; it is one long-lived
+  process making one request per `--interval` (default 15s).
 
 ## Changing the setpoint
 
@@ -166,5 +196,6 @@ payload when a reading looks wrong; do not use it to probe for write endpoints.
 | 5    | `inactive`    | setpoint refused: no cook running         | tell the user to start the cook on the device |
 | 5    | `not_applied` | device did not take the requested value   | report what it reports; retry with a multiple of 5 in range |
 | 5    | `rejected`    | device returned an HTTP error             | show the user the message |
+| 6    | `deadline`    | `wait --deadline` passed first            | read the last status from stdout; report progress, decide whether to wait again |
 
 `smobotctl --help` and `smobotctl <command> --help` describe every flag.

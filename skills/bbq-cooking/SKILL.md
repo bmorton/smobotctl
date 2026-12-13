@@ -89,7 +89,9 @@ If the grill has a Smobot controller and `smobotctl` is available, use the
 | `damper_percent` | how hard the controller is working. Stuck at 100 with the pit falling means the fire is short of fuel or air (ash, bottom vent); at 0 with the pit above setpoint means too much air is getting in (bottom vent too far open, leaky lid) and only time will bring it down |
 | `lid_open` | someone is looking. Expect the pit to dip, then overshoot a little |
 
-- Poll every 30-60 seconds at most; a cook changes slowly.
+- Poll every 30-60 seconds at most; a cook changes slowly. To be told when
+  something happens, use `smobotctl wait` with a deadline instead of polling:
+  food at its pull temperature, pit settled, or pit falling.
 - **The stall is normal.** A brisket or butt sitting at 150-170°F (65-77°C)
   for hours is evaporative cooling, not a problem. Do not raise the setpoint
   to push through unless the user is short on time; see

@@ -16,7 +16,8 @@ Quick start for agents:
 - Always pass `-o json`. Results are on stdout; errors are on stderr as
   `{"error":{"code","message","hint"}}`.
 - Exit codes: 0 ok, 1 error, 2 usage, 3 device unreachable, 4 no device
-  selected, 5 the device refused or did not apply a change.
+  selected, 5 the device refused or did not apply a change, 6 a `wait`
+  deadline passed.
 - Select the device with `--host <ip>` or `SMOBOT_HOST`; find it with
   `smobotctl -o json discover`.
 - The device is slow (a request can take ~17s): keep the default 30s timeout,
@@ -30,6 +31,8 @@ Core commands:
 - `smobotctl -o json status`: one reading (state, grill, setpoint, two food
   probes, damper, lid).
 - `smobotctl -o json watch --interval 30s`: NDJSON stream of readings.
+- `smobotctl -o json wait --food1 203 --deadline 14h`: block until a
+  condition holds (food or pit temperature, pit settled, state, lid).
 - `smobotctl -o json setpoint set 225`: change the grill target; only works
   while a cook is active, and is verified by reading it back.
 - `smobotctl -o json discover [--save] [--subnet CIDR]`: find devices.

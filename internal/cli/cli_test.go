@@ -503,3 +503,64 @@ func TestSimulate(t *testing.T) {
 		t.Errorf("setpoint against an inactive simulator: exit %d, want %d", res.code, ExitRejected)
 	}
 }
+
+func TestWait(t *testing.T) {
+	cfg := tempConfig(t)
+	// An hour of cook per second: the pit settles and food 1 warms quickly.
+	addr := startSimulator(t, "--speed", "3600", "--food1", "40")
+
+	res := run(t, cfg, "--host", addr, "-o", "json", "wait", "--food1", "100", "--grill-within", "10", "-i", "1s")
+	if res.code != ExitOK {
+		t.Fatalf("wait: exit %d: %s", res.code, res.stderr)
+	}
+	got := decode(t, res.stdout)
+	status, _ := got["status"].(map[string]any)
+	if got["met"] != true || status["food1_temp"].(float64) < 100 {
+		t.Errorf("unexpected result: %s", res.stdout)
+	}
+
+	// Food probe 2 is unplugged, so this can only end at the deadline.
+	res = run(t, cfg, "--host", addr, "-o", "json", "wait", "--food2", "100", "-i", "1s", "--deadline", "2s")
+	if res.code != ExitDeadline {
+		t.Fatalf("wait past its deadline: exit %d, want %d: %s", res.code, ExitDeadline, res.stderr)
+	}
+	if decode(t, res.stdout)["met"] != false {
+		t.Errorf("a missed deadline should still report the last reading: %s", res.stdout)
+	}
+	errObj, _ := decode(t, res.stderr)["error"].(map[string]any)
+	if errObj["code"] != "deadline" {
+		t.Errorf("error code = %v, want deadline", errObj["code"])
+	}
+
+	// --any: the unplugged probe does not block the one that is reading.
+	res = run(t, cfg, "--host", addr, "wait", "--any", "--food2", "100", "--food1", "50", "-i", "1s")
+	if res.code != ExitOK || !strings.Contains(res.stdout, "reached after") {
+		t.Errorf("wait --any: exit %d, %q %s", res.code, res.stdout, res.stderr)
+	}
+}
+
+func TestWaitUsage(t *testing.T) {
+	dev := smobottest.New(t)
+	for _, args := range [][]string{
+		{"wait"},
+		{"wait", "--food1", "hot"},
+		{"wait", "--state", "sleeping"},
+		{"wait", "--food1", "200", "-i", "10ms"},
+	} {
+		if res := run(t, tempConfig(t), append([]string{"--host", dev.Host()}, args...)...); res.code != ExitUsage {
+			t.Errorf("%v: exit %d, want %d: %s", args, res.code, ExitUsage, res.stderr)
+		}
+	}
+}
+
+func TestWaitHold(t *testing.T) {
+	dev := smobottest.New(t) // grill 229, setpoint 250, food1 203
+	start := time.Now()
+	res := run(t, tempConfig(t), "--host", dev.Host(), "wait", "--food1", "203", "--for", "2s", "-i", "1s")
+	if res.code != ExitOK {
+		t.Fatalf("exit %d: %s", res.code, res.stderr)
+	}
+	if held := time.Since(start); held < 2*time.Second {
+		t.Errorf("returned after %s, before the condition had held for 2s", held)
+	}
+}
