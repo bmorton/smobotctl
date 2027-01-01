@@ -5,7 +5,7 @@ go 1.27.5
 require (
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/urfave/cli-docs/v3 v3.2.0
-	github.com/urfave/cli/v3 v3.16.2
+	github.com/urfave/cli/v3 v3.16.3
 	go.yaml.in/yaml/v3 v3.0.6
 )
 
